@@ -20,4 +20,4 @@ Prod: **dos** regiones que sean par HA de Temporal (no hay Azure–Azure desde `
 
 Red del worker: **internet** (omití `connectivity`) o **Private Endpoint** (`type: private` + ID). Guía: [docs/PRIVATELINK.md](docs/PRIVATELINK.md).
 
-GHA: `deploy-temporal-dev|cert|prod` en PEVE-eda-workflows-develop-v2.
+GHA: `deploy-temporal-dev|cert|prod` en PEVE-event-driven-resources-v2.

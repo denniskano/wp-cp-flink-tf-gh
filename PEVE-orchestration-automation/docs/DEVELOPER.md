@@ -1,6 +1,6 @@
 # Cómo trabajar este repo
 
-Aquí solo Terraform/scripts. YAML en PEVE-orchestration-resources. Actions en PEVE-eda-workflows-develop-v2.
+Aquí solo Terraform/scripts. YAML en PEVE-orchestration-resources. Actions en PEVE-event-driven-resources-v2.
 
 `dev` / `cert` / `prod` son carpetas del YAML, no ramas de este repo.
 

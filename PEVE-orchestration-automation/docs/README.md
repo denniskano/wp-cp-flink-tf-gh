@@ -4,7 +4,7 @@
 |---|---|
 | PEVE-orchestration-automation (este) | Terraform, scripts, tests |
 | PEVE-orchestration-resources | YAML `{CODAPP}/{dev\|cert\|prod}/namespaces` + `nexus` |
-| PEVE-eda-workflows-develop-v2 | GitHub Actions `deploy-temporal-*` |
+| PEVE-event-driven-resources-v2 | GitHub Actions `deploy-temporal-*` |
 
 El job: checkout IAC → `./iac`, YAML → `./externo`, `validate-temporal-yaml.sh`, Vault, `terraform -chdir=./iac/stacks/temporal-cloud`.
 

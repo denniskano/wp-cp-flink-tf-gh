@@ -4,7 +4,7 @@ Guía para el **equipo de aplicación**. Copiá [`TEMPLATE/namespace.yaml`](../T
 
 El CI (`validate-temporal-yaml.sh` en el IAC) y Terraform leen **solo** estos campos. Lo que no esté acá no se aplica.
 
-GHA: `deploy-temporal-dev` | `deploy-temporal-cert` | `deploy-temporal-prod` en `PEVE-eda-workflows-develop-v2`. Input `CODAPP` = carpeta (ej. `PEVE`, mayúsculas).
+GHA: `deploy-temporal-dev` | `deploy-temporal-cert` | `deploy-temporal-prod` en `PEVE-event-driven-resources-v2`. Input `CODAPP` = carpeta (ej. `PEVE`, mayúsculas).
 
 Nexus (otro archivo): [NEXUS.md](NEXUS.md).  
 **Red del worker (internet vs Private Endpoint):** [PRIVATELINK.md](PRIVATELINK.md).
