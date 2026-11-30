@@ -18,7 +18,7 @@ if [[ ! -d "${CHDIR}" ]]; then
   exit 1
 fi
 
-# Codegen v2 busca ./resources/template desde el cwd (raíz del repo)
+# Codegen: templates al lado de cada stack (scripts/../templates)
 cd "${ROOT}"
 
 case "${STACK}" in
@@ -33,7 +33,7 @@ case "${STACK}" in
     ;;
   flink-compute-pool)
     ENVIRONMENT_ID="${ENVIRONMENT_ID:?ENVIRONMENT_ID (env-xxxxx)}"
-    "${ROOT}/scripts/gen_cp_flink_dinamic.sh" \
+    "${ROOT}/stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh" \
       "${ENVIRONMENT_ID}" \
       "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/compute-pool" \
       "${CHDIR}"
@@ -51,14 +51,14 @@ case "${STACK}" in
     if [[ -n "${FLINK_PRIVATE_REST_ENDPOINT:-}" ]]; then
       export TF_VAR_flink_private_rest_endpoint="${FLINK_PRIVATE_REST_ENDPOINT}"
     fi
-    "${ROOT}/scripts/gen_rbac_flink_dinamic.sh" \
+    "${ROOT}/stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh" \
       "${ORGANIZATION_ID}" \
       "${ENVIRONMENT_ID}" \
       "${CLUSTER_ID}" \
       "${SCHEMA_REGISTRY_ID}" \
       "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/${PIPELINE}/security" \
       "${CHDIR}"
-    "${ROOT}/scripts/gen_stmt_flink_dinamic.sh" \
+    "${ROOT}/stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh" \
       "${ORGANIZATION_ID}" \
       "${ENVIRONMENT_ID}" \
       "${CATALOG_NAME}" \

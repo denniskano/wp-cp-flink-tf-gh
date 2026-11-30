@@ -1,3 +1,3 @@
 # ccloud-kafka-topics
 
-Sin módulo. Topics: `generate_topic_dinamic.sh` + `resources/template/topics.tf.tpl`, stack eda-core.
+Sin módulo. Topics: `stacks/eda-core/scripts/generate_topic_dinamic.sh` + `stacks/eda-core/templates/topics.tf.tpl`.

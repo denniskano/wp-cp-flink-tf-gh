@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VALIDATE="${ROOT}/scripts/ci/validate-flink-yaml.sh"
-GEN="${ROOT}/scripts/gen_cp_flink_dinamic.sh"
+VALIDATE="${ROOT}/stacks/flink-compute-pool/scripts/validate-yaml.sh"
+GEN="${ROOT}/stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$(mktemp -d)"
 trap 'rm -rf "${OUT}"' EXIT
@@ -14,15 +14,15 @@ fail() { echo "FAIL $*"; exit 1; }
 POOLS="${HERE}/fixtures/PEVE/desa/compute-pool"
 
 echo "== fixtures (plan): debe pasar =="
-"${VALIDATE}" pools "${POOLS}" plan || fail "fixtures plan"
+"${VALIDATE}" "${POOLS}" plan || fail "fixtures plan"
 ok "fixtures plan"
 
 echo "== fixtures (destroy): debe pasar =="
-"${VALIDATE}" pools "${POOLS}" destroy || fail "fixtures destroy"
+"${VALIDATE}" "${POOLS}" destroy || fail "fixtures destroy"
 ok "fixtures destroy"
 
 echo "== compute-pool/ vacío (plan): debe fallar =="
-if "${VALIDATE}" pools "${HERE}/fixtures-empty" plan; then
+if "${VALIDATE}" "${HERE}/fixtures-empty" plan; then
   fail "plan con compute-pool/ vacío debió fallar"
 fi
 ok "plan vacío bloqueado"

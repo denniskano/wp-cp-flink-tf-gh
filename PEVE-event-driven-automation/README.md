@@ -6,9 +6,10 @@ En Actions este repo se clona a `./iac` (`IAC_REF`). El YAML se clona a `./exter
 
 ```
 modules/              # lógica compartida; no tienen backend
-stacks/               # lo que se aplica (un directorio = un state)
-resources/template/   # .tf.tpl para Flink y eda-core
-scripts/              # generate_*, gen_*_flink, terraform_task, validate
+stacks/<nombre>/      # un apply = un state
+  scripts/            # codegen y validate de ese stack
+  templates/          # .tf.tpl (Flink, eda-core)
+scripts/local/        # tf.sh en la laptop
 tests/ make/ docs/
 ```
 

@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATES_DIR="${SCRIPT_DIR}/../templates"
 echo "INI - RBACS"
 ##### ARGS[] #####
 #CODAPP=$1
@@ -15,23 +17,22 @@ RELATIVE_SUBPATH_TERRAFORM=$6   #/mnt/d/Utilitarios/Terraform/output
 #
 RBACS_YAML_FILE="${RELATIVE_SUBPATH_SRC}"
 echo "RBACS_YAML_FILE: $RBACS_YAML_FILE"
-AUTOMATION_DIRNAME="./resources"          #"/mnt/d/Project_GitHub/PEVE-event-driven-resources-v2"
-echo "AUTOMATION_DIRNAME: $AUTOMATION_DIRNAME"
+echo "TEMPLATES_DIR: $TEMPLATES_DIR"
 #
 #
 #
 #FILE RBACS
-ARCHIVO_TPL_RBAC="${AUTOMATION_DIRNAME}/template/rbac_flink.tf.tpl"
+ARCHIVO_TPL_RBAC="${TEMPLATES_DIR}/rbac_flink.tf.tpl"
 ARCHIVO_TF_RBAC=$(basename "${ARCHIVO_TPL_RBAC%.*}")
 rm -f $ARCHIVO_TF_RBAC  ; touch $ARCHIVO_TF_RBAC
 echo "ARCHIVO_TF_RBAC : ${ARCHIVO_TF_RBAC}"
 #
-ARCHIVO_TPL_SA="${AUTOMATION_DIRNAME}/template/data_sa_flink.tf.tpl"
+ARCHIVO_TPL_SA="${TEMPLATES_DIR}/data_sa_flink.tf.tpl"
 ARCHIVO_TF_SA=$(basename "${ARCHIVO_TPL_SA%.*}")
 rm -f $ARCHIVO_TF_SA    ; touch $ARCHIVO_TF_SA
 echo "ARCHIVO_TF_SA   : ${ARCHIVO_TF_SA}"
 #
-ARCHIVO_DATA_TPL_CP="${AUTOMATION_DIRNAME}/template/data_cp_flink.tf.tpl"
+ARCHIVO_DATA_TPL_CP="${TEMPLATES_DIR}/data_cp_flink.tf.tpl"
 ARCHIVO_DATA_TF_CP=$(basename "${ARCHIVO_DATA_TPL_CP%.*}")
 rm -f $ARCHIVO_DATA_TF_CP ; touch $ARCHIVO_DATA_TF_CP
 LIST_CPS_PATH="./local_data_cp_rbac.txt"

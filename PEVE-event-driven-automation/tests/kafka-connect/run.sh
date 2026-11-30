@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VALIDATE="${ROOT}/scripts/ci/validate-connect-yaml.sh"
+VALIDATE="${ROOT}/stacks/kafka-connect/scripts/validate-connect-yaml.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 ok() { echo "OK  $*"; }

@@ -19,7 +19,7 @@ stacks/foo/             # providers.tf (azurerm + confluent), module source = ..
 
 El job hace `terraform -chdir=./iac/stacks/foo`. Si no tiene backend, no es un stack.
 
-Flink y eda-core no siguen del todo ese esquema: el HCL lo escriben los `gen_*` / `generate_*` sobre `resources/template/`. Los `.tf` generados no se commitean (`.gitignore`).
+Flink y eda-core no siguen del todo ese esquema: el HCL lo escriben los `gen_*` / `generate_*` sobre `stacks/<stack>/templates/`. Los `.tf` generados no se commitean (`.gitignore`).
 
 ## Si ya está aplicado
 
@@ -37,24 +37,24 @@ Connect que venía de flink-v1: las addresses quedan `module.connectors.confluen
 Antes del plan, el job (y `scripts/local/tf.sh`) corre:
 
 ```
-scripts/gen_cp_flink_dinamic.sh          → stacks/flink-compute-pool/cp_flink.tf
-scripts/gen_rbac_flink_dinamic.sh        → rbac_flink.tf + data_sa_flink.tf
-scripts/gen_stmt_flink_dinamic.sh        → stmt_flink.tf + data_cp_flink.tf
-                                        # un apply: DDL + DML. rest solo Private Link
+stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh   → cp_flink.tf
+stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh   → rbac_flink.tf + data_sa_flink.tf
+stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh   → stmt_flink.tf + data_cp_flink.tf
+                                                           # un apply: DDL + DML. rest solo Private Link
 ```
 
-Buscan `./resources/template` desde el cwd; el workflow copia `iac/resources` → `./resources`. `gen_rbac` necesita `CC_SR_PROPERTIES_ID`, `CC_SR_PROPERTIES` y `HV_PEVE_SECRETS`.
+Los scripts leen `stacks/<stack>/templates/`. El GHA llama `./iac/stacks/.../scripts/...`. `gen_rbac` necesita `CC_SR_PROPERTIES_ID`, `CC_SR_PROPERTIES` y `HV_PEVE_SECRETS`.
 
-eda-core:
+eda-core (en `stacks/eda-core/`):
 
 ```
 generate_topic_dinamic.sh
 generate_schema_registry_dinamic.sh
 generate_rbac_dinamic.sh
-terraform_task.sh          # -chdir=./automation
+terraform_task.sh          # -chdir=./automation; el .tf generado sigue yendo ahí
 ```
 
-El action `eda-core-task` copia `stacks/eda-core` + los tpl a `./automation`. Los scripts hablan de `./automation` a propósito.
+El action `eda-core-task` copia el stack a `./automation`. Los generate escriben el `.tf` en `./automation`; los tpl salen de `templates/`.
 
 SA del use-case: eda-core. Custom SMT: `{CODAPP}/{env}/smt.yaml` → `deploy-connect-plugins` (antes que `kafka-connect`). El JAR lo baja el workflow; no se versiona acá. Statements no suben UDF ni crean connections.
 

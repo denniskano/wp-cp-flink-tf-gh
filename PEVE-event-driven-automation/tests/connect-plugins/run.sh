@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VALIDATE="${ROOT}/scripts/ci/validate-smt.sh"
+VALIDATE="${ROOT}/stacks/connect-plugins/scripts/validate-smt.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 ok() { echo "OK  $*"; }

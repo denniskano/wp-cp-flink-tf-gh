@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-source ./scripts/terraform_custom_plan_guard.sh
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/terraform_custom_plan_guard.sh"
 
 eda_resource_script (){
     JOB_STAGE="$1"
@@ -124,13 +125,13 @@ eda_resource_script (){
 		echo "TS_STATE_NAME - RBAC: $TS_STATE_NAME"
 
 #		chmod +x ./automation/scripts/generate_rbac_dinamic.sh
-		chmod +x ./scripts/generate_rbac_dinamic.sh
-		./scripts/generate_rbac_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
+		chmod +x ${SCRIPT_DIR}/generate_rbac_dinamic.sh
+		${SCRIPT_DIR}/generate_rbac_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
 
 	  else
 #		chmod +x ./automation/scripts/gen_topic_dinamic.sh
-		chmod +x ./scripts/generate_topic_dinamic.sh
-		./scripts/generate_topic_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
+		chmod +x ${SCRIPT_DIR}/generate_topic_dinamic.sh
+		${SCRIPT_DIR}/generate_topic_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
 
 		export TS_STATE_NAME="tf-${properties_name}.tfstate"
 		echo "TS_STATE_NAME: $TS_STATE_NAME"
@@ -309,8 +310,8 @@ eda_schemaregistry_script (){
 	  echo "ls -lia ./automation"
 	  ls -lia ./automation
 
-	  chmod +x ./scripts/generate_schema_registry_dinamic.sh
-	  ./scripts/generate_schema_registry_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
+	  chmod +x ${SCRIPT_DIR}/generate_schema_registry_dinamic.sh
+	  ${SCRIPT_DIR}/generate_schema_registry_dinamic.sh "${NAME_DIR_APP}" "${RELATIVE_SUBPATH_SRC}" "$baseFilename" "${ENV}"
 
 	  if [[ "${properties_sr_name}" == "cfk" ]]; then
 		CLUSTER_TYPE="cfk"

@@ -1,10 +1,10 @@
 # flink-compute-pool
 
-`gen_cp_flink_dinamic.sh` escribe `cp_flink.tf` (no se commitea) usando `resources/template/cp_flink.tf.tpl`.
+`scripts/gen_cp_flink_dinamic.sh` escribe `cp_flink.tf` (no se commitea) usando `templates/cp_flink.tf.tpl`.
 
 ```bash
 export ENVIRONMENT_HV=dev
-./scripts/gen_cp_flink_dinamic.sh \
+./stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh \
   env-xxxxx \
   /ruta/PEVE-stream-processing-resources-v2/PEVE/desa/compute-pool \
   stacks/flink-compute-pool

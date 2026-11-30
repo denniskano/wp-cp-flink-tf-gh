@@ -213,13 +213,8 @@ jobs:
           token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
           path: ./iac
 
-      - name: Link IAC scripts y templates
-        run: |
-          ln -sfn "$(pwd)/iac/scripts" ./scripts
-          chmod -R a+x iac/scripts
-          rm -rf ./resources/template
-          cp -a iac/resources/template ./resources/template
-          echo "✅ IAC scripts → ./scripts, templates → ./resources/template"
+      - name: chmod IAC scripts
+        run: chmod -R a+x iac/stacks/flink-statements/scripts
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -231,7 +226,7 @@ jobs:
 
       - name: Validate Flink YAML
         run: |
-          ./scripts/ci/validate-flink-yaml.sh statements \
+          ./iac/stacks/flink-statements/scripts/validate-yaml.sh \
             "${{ env.TF_VAR_statements_dir }}/statement" \
             "${{ env.TF_VAR_statements_dir }}/security" \
             plan
@@ -412,7 +407,7 @@ jobs:
             rm -f provider.tf
             rm -f .terraform.lock.hcl
             rm -rf .terraform
-            ../../scripts/ci/select-flink-provider.sh a
+            ./scripts/select-flink-provider.sh a
             echo "other ls -lia ."
             ls -liah .
 
@@ -423,8 +418,7 @@ jobs:
           CC_PROPERTIES: ${{ vars.CC_PROPERTIES }}
           CC_SR_PROPERTIES: ${{ vars.CC_SR_PROPERTIES }}
         run: |
-          chmod +x ./scripts/gen_rbac_flink_dinamic.sh
-          ./scripts/gen_rbac_flink_dinamic.sh \
+          ./iac/stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh \
             "${{ env.ORGANIZATION_ID }}" \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.CLUSTER_ID }}" \
@@ -476,7 +470,7 @@ jobs:
             rm -f provider.tf
             rm -f .terraform.lock.hcl
             rm -rf .terraform
-            ../../scripts/ci/select-flink-provider.sh a
+            ./scripts/select-flink-provider.sh a
             echo "other ls -lia ."
             ls -liah .
 
@@ -487,9 +481,7 @@ jobs:
           VAR_confluent_flink_api_key: ${{ env.CONFLUENT_FLINK_API_KEY }}
           VAR_confluent_flink_api_secret: ${{ env.CONFLUENT_FLINK_API_SECRET }}
         run: |
-          script_name=gen_stmt_flink_dinamic.sh
-          chmod +x ./scripts/$script_name
-          ./scripts/$script_name \
+          ./iac/stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh \
             "${{ env.ORGANIZATION_ID }}" \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.CATALOG_NAME }}" \
@@ -575,13 +567,8 @@ jobs:
           token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
           path: ./iac
 
-      - name: Link IAC scripts y templates
-        run: |
-          ln -sfn "$(pwd)/iac/scripts" ./scripts
-          chmod -R a+x iac/scripts
-          rm -rf ./resources/template
-          cp -a iac/resources/template ./resources/template
-          echo "✅ IAC scripts → ./scripts, templates → ./resources/template"
+      - name: chmod IAC scripts
+        run: chmod -R a+x iac/stacks/flink-statements/scripts
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -593,7 +580,7 @@ jobs:
 
       - name: Validate Flink YAML
         run: |
-          ./scripts/ci/validate-flink-yaml.sh statements \
+          ./iac/stacks/flink-statements/scripts/validate-yaml.sh \
             "${{ env.TF_VAR_statements_dir }}/statement" \
             "${{ env.TF_VAR_statements_dir }}/security" \
             plan
@@ -776,7 +763,7 @@ jobs:
             rm -f provider.tf
             rm -f .terraform.lock.hcl
             rm -rf .terraform
-            ../../scripts/ci/select-flink-provider.sh a
+            ./scripts/select-flink-provider.sh a
             echo "other ls -lia ."
             ls -liah .
 
@@ -788,8 +775,7 @@ jobs:
           CC_PROPERTIES: ${{ vars.CC_PROPERTIES }}
           CC_SR_PROPERTIES: ${{ vars.CC_SR_PROPERTIES }}
         run: |
-          chmod +x ./scripts/gen_rbac_flink_dinamic.sh
-          ./scripts/gen_rbac_flink_dinamic.sh \
+          ./iac/stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh \
             "${{ env.ORGANIZATION_ID }}" \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.CLUSTER_ID }}" \
@@ -841,7 +827,7 @@ jobs:
             rm -f provider.tf
             rm -f .terraform.lock.hcl
             rm -rf .terraform
-            ../../scripts/ci/select-flink-provider.sh a
+            ./scripts/select-flink-provider.sh a
             echo "other ls -lia ."
             ls -liah .
 
@@ -852,9 +838,7 @@ jobs:
           VAR_confluent_flink_api_key: ${{ env.CONFLUENT_FLINK_API_KEY }}
           VAR_confluent_flink_api_secret: ${{ env.CONFLUENT_FLINK_API_SECRET }}
         run: |
-          script_name=gen_stmt_flink_dinamic.sh
-          chmod +x ./scripts/$script_name
-          ./scripts/$script_name \
+          ./iac/stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh \
             "${{ env.ORGANIZATION_ID }}" \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.CATALOG_NAME }}" \

@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATES_DIR="${SCRIPT_DIR}/../templates"
 ##### ARGS[] #####
 #CODAPP=PEVE #$1
 export ORGANIZATION_ID=$1   #"15995726-1235-4553-a51c-746675ad89e4"
@@ -24,9 +26,8 @@ echo "PATH_HV_APP=$PATH_HV_APP; para validar si se pueden usar variables de ento
 #
 #
 #
-##### SET PATHS: DIRECTORY DDL DML AUTOMATIONS #####
-AUTOMATION_DIRNAME="./resources"
-echo "AUTOMATION_DIRNAME: $AUTOMATION_DIRNAME"
+##### SET PATHS: DIRECTORY DDL DML #####
+echo "TEMPLATES_DIR: $TEMPLATES_DIR"
 YAML_FILES_DDL_PATH="${RELATIVE_SUBPATH_SRC}/ddl"
 echo "YAML_FILES_DDL_PATH: $YAML_FILES_DDL_PATH"
 YAML_FILES_DML_PATH="${RELATIVE_SUBPATH_SRC}/dml"
@@ -207,7 +208,7 @@ load_file_stmts_all(){
     if [[ "$APPLY" == "once" ]]; then
       echo "... apply: once → terraform_data.once_${STATEMENT_NAME}"
       cat <<EOF >> "$tf_stmt_final"
-$(envsubst < "${AUTOMATION_DIRNAME}/template/stmt_flink_once.tf.tpl")
+$(envsubst < "${TEMPLATES_DIR}/stmt_flink_once.tf.tpl")
 EOF
     else
       cat <<EOF >> "$tf_stmt_final"
@@ -252,7 +253,7 @@ validate_path_yamls() {
 echo "INI - LOAD STATEMENTS, CPS"
 #
 ##### FILE RESOURCES STMTS #####
-ARCHIVO_TPL_STMTS="${AUTOMATION_DIRNAME}/template/stmt_flink.tf.tpl"
+ARCHIVO_TPL_STMTS="${TEMPLATES_DIR}/stmt_flink.tf.tpl"
 ARCHIVO_TF_STMTS_ALL=$(basename "${ARCHIVO_TPL_STMTS%.*}")
 rm -f $ARCHIVO_TF_STMTS_ALL
 touch $ARCHIVO_TF_STMTS_ALL
@@ -261,7 +262,7 @@ LIST_CPS_PATH="./local_data_cp.txt"
 rm -f $LIST_CPS_PATH
 touch $LIST_CPS_PATH
 ##### FILE DATA CPS #####
-ARCHIVO_DATA_TPL_CP="${AUTOMATION_DIRNAME}/template/data_cp_flink.tf.tpl"
+ARCHIVO_DATA_TPL_CP="${TEMPLATES_DIR}/data_cp_flink.tf.tpl"
 ARCHIVO_DATA_TF_CP=$(basename "${ARCHIVO_DATA_TPL_CP%.*}")
 rm -f $ARCHIVO_DATA_TF_CP
 touch $ARCHIVO_DATA_TF_CP
@@ -269,12 +270,12 @@ touch $ARCHIVO_DATA_TF_CP
 #
 #
 #
-#ARCHIVO_TPL_SA="${AUTOMATION_DIRNAME}/template/data_sa_flink.tf.tpl"
+#ARCHIVO_TPL_SA="${TEMPLATES_DIR}/data_sa_flink.tf.tpl"
 #NAME_ARCHIVO_TF_SA=$(basename "${ARCHIVO_TPL_SA%.*}")
 #ARCHIVO_TF_SA="$RELATIVE_SUBPATH_TERRAFORM/$NAME_ARCHIVO_TF_SA"
 #echo "ARCHIVO_TF_SA   : ${ARCHIVO_TF_SA}"
 
-ARCHIVO_TPL_SA="${AUTOMATION_DIRNAME}/template/data_sa_flink.tf.tpl"
+ARCHIVO_TPL_SA="${TEMPLATES_DIR}/data_sa_flink.tf.tpl"
 ARCHIVO_TF_SA=$(basename "${ARCHIVO_TPL_SA%.*}")
 # No pisar los SA que acaba de escribir gen_rbac en el stack.
 if [[ -f "${RELATIVE_SUBPATH_TERRAFORM}/${ARCHIVO_TF_SA}" ]]; then
@@ -290,7 +291,7 @@ echo "ARCHIVO_TF_SA   : ${ARCHIVO_TF_SA}"
 #
 
 echo "... Load depends_on__rbac_resources to DDLs"
-ARCHIVO_TPL_RBAC="${AUTOMATION_DIRNAME}/template/rbac_flink.tf.tpl"
+ARCHIVO_TPL_RBAC="${TEMPLATES_DIR}/rbac_flink.tf.tpl"
 ARCHIVO_TF_RBAC=$(basename "${ARCHIVO_TPL_RBAC%.*}")
 ARCHIVO_TF_RBAC_FULL=$RELATIVE_SUBPATH_TERRAFORM/$ARCHIVO_TF_RBAC
 #

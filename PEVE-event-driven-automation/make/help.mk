@@ -13,7 +13,7 @@ help:
 	@echo "  make plan-connect        scripts/local/tf.sh kafka-connect plan"
 	@echo "  make plan-flink-pools    EXTERNO + CODAPP"
 	@echo "  make plan-flink-stmts    EXTERNO + CODAPP + PIPELINE"
-	@echo "  make eda_resource_terraform_plan   scripts/terraform_task.sh (core)"
+	@echo "  make eda_resource_terraform_plan   stacks/eda-core/scripts/terraform_task.sh"
 	@echo ""
 	@echo "Variables:"
 	@echo "  EXTERNO    clone del repo de resources"

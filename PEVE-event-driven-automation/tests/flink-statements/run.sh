@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-VALIDATE="${ROOT}/scripts/ci/validate-flink-yaml.sh"
-GEN_RBAC="${ROOT}/scripts/gen_rbac_flink_dinamic.sh"
+VALIDATE="${ROOT}/stacks/flink-statements/scripts/validate-yaml.sh"
+GEN_RBAC="${ROOT}/stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # Snapshot de PEVE-stream-processing-resources-v2/PEVE + extras once/ignore/versioned.
 PIPE="${HERE}/fixtures/PEVE/desa/pipeline-nombre-caso-negocio-compras-04"
@@ -16,12 +16,12 @@ ok() { echo "OK  $*"; }
 fail() { echo "FAIL $*"; exit 1; }
 
 echo "== fixtures (plan): debe pasar =="
-"${VALIDATE}" statements "${STMT}" "${SEC}" plan \
+"${VALIDATE}" "${STMT}" "${SEC}" plan \
   || fail "fixtures plan"
 ok "fixtures plan"
 
 echo "== statements vacío (plan): debe fallar =="
-if "${VALIDATE}" statements "${HERE}/fixtures-empty/statement" \
+if "${VALIDATE}" "${HERE}/fixtures-empty/statement" \
      "${HERE}/fixtures-empty/security" plan; then
   fail "plan con statement/ vacío debió fallar"
 fi
@@ -31,7 +31,7 @@ echo "== apply inválido: debe fallar =="
 BAD="$(mktemp -d)"
 mkdir -p "${BAD}/ddl" "${BAD}/dml" "${BAD}/security"
 printf '%s\n' 'statement-name: x' 'apply: nope' 'statement: |' '  SELECT 1' > "${BAD}/ddl/bad.yaml"
-if "${VALIDATE}" statements "${BAD}" "${BAD}/security" plan; then
+if "${VALIDATE}" "${BAD}" "${BAD}/security" plan; then
   fail "apply inválido debió fallar"
 fi
 ok "apply inválido bloqueado"
@@ -68,7 +68,7 @@ echo "== codegen gen_stmt (properties + once) =="
 if ! command -v envsubst >/dev/null || ! command -v jq >/dev/null; then
   echo "⏭️  envsubst/jq no instalados; se omite prueba de gen_stmt"
 else
-  GEN_STMT="${ROOT}/scripts/gen_stmt_flink_dinamic.sh"
+  GEN_STMT="${ROOT}/stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh"
   export SERVICE_ACCOUNT="SA_AZC_DES_PEVE_FLK_01"
   export VAR_confluent_flink_api_key="k-ddl"
   export VAR_confluent_flink_api_secret="s-ddl"

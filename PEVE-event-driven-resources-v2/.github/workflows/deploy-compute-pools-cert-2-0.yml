@@ -198,13 +198,8 @@ jobs:
           token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
           path: ./iac
 
-      - name: Link IAC scripts y templates
-        run: |
-          ln -sfn "$(pwd)/iac/scripts" ./scripts
-          chmod -R a+x iac/scripts
-          rm -rf ./resources/template
-          cp -a iac/resources/template ./resources/template
-          echo "✅ IAC scripts → ./scripts, templates → ./resources/template"
+      - name: chmod IAC scripts
+        run: chmod -R a+x iac/stacks/flink-compute-pool/scripts
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -221,7 +216,7 @@ jobs:
 
       - name: Validate Flink YAML
         run: |
-          ./scripts/ci/validate-flink-yaml.sh pools \
+          ./iac/stacks/flink-compute-pool/scripts/validate-yaml.sh \
             "${{ env.TF_VAR_compute_pool_flink_dir }}" \
             plan
 
@@ -288,8 +283,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x ./scripts/gen_cp_flink_dinamic.sh
-          ./scripts/gen_cp_flink_dinamic.sh \
+          ./iac/stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.TF_VAR_compute_pool_flink_dir }}" \
             "${{ env.TERRAFORM_WORKDIR }}"
@@ -363,13 +357,8 @@ jobs:
           token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
           path: ./iac
 
-      - name: Link IAC scripts y templates
-        run: |
-          ln -sfn "$(pwd)/iac/scripts" ./scripts
-          chmod -R a+x iac/scripts
-          rm -rf ./resources/template
-          cp -a iac/resources/template ./resources/template
-          echo "✅ IAC scripts → ./scripts, templates → ./resources/template"
+      - name: chmod IAC scripts
+        run: chmod -R a+x iac/stacks/flink-compute-pool/scripts
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -386,7 +375,7 @@ jobs:
 
       - name: Validate Flink YAML
         run: |
-          ./scripts/ci/validate-flink-yaml.sh pools \
+          ./iac/stacks/flink-compute-pool/scripts/validate-yaml.sh \
             "${{ env.TF_VAR_compute_pool_flink_dir }}" \
             plan
 
@@ -454,8 +443,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x ./scripts/gen_cp_flink_dinamic.sh
-          ./scripts/gen_cp_flink_dinamic.sh \
+          ./iac/stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh \
             "${{ env.ENVIRONMENT_ID }}" \
             "${{ env.TF_VAR_compute_pool_flink_dir }}" \
             "${{ env.TERRAFORM_WORKDIR }}"

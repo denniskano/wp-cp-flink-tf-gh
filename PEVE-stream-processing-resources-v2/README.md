@@ -43,7 +43,7 @@ El workflow baja `api-key`/`service-account` de Vault a `flink_credentials["{SA}
 
 ## Validación
 
-`validate-flink-yaml.sh` (existencia) corre en GHA **antes** de Terraform. Aún **no** hay JSON Schema para Flink; el de Connect no aplica aquí.
+El validador de existencia corre en GHA **antes** de Terraform (`stacks/flink-*/scripts/validate-yaml.sh` del IAC). Aún **no** hay JSON Schema para Flink; el de Connect no aplica aquí.
 
 ## Operación
 

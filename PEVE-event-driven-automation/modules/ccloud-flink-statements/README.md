@@ -1,6 +1,6 @@
 # ccloud-flink-statements
 
-No hay módulo `for_each`. El HCL lo escriben `gen_stmt_flink_dinamic.sh` y `gen_rbac_flink_dinamic.sh` sobre `stacks/flink-statements`.
+No hay módulo `for_each`. El HCL lo escriben `stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh` y `gen_rbac_flink_dinamic.sh`.
 
 YAML (igual que flink-v1):
 

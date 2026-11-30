@@ -5,7 +5,7 @@ Statements y RBAC por codegen. Los `.tf` no van al repo.
 - `gen_rbac_flink_dinamic.sh` → `rbac_flink.tf`, `data_sa_flink.tf`
 - `gen_stmt_flink_dinamic.sh` → `stmt_flink.tf`, `data_cp_flink.tf`
 
-Templates en `resources/template/`.
+Templates en `templates/` (este stack).
 
 Un apply arma DDL y DML (campo `apply` + `stopped` del YAML). RBAC es otro plan / otro blob.
 
@@ -43,7 +43,7 @@ El stack commitea `providers.tf`. Terraform no admite otro `terraform {}` al lad
 
 ```bash
 # desde stacks/flink-statements
-./../../scripts/ci/select-flink-provider.sh a   # RBAC y statements (backend Azure)
+./scripts/select-flink-provider.sh a   # RBAC y statements (backend Azure)
 ```
 
 `provider-b` era un pase DDL sin state. Ya no se usa.
