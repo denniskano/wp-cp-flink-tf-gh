@@ -414,7 +414,7 @@ jobs:
       - name: Generate rbac_flink.tf files
         shell: bash
         env:
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
           CC_PROPERTIES: ${{ vars.CC_PROPERTIES }}
           CC_SR_PROPERTIES: ${{ vars.CC_SR_PROPERTIES }}
         run: |
@@ -441,7 +441,7 @@ jobs:
             -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
         env:
           ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 #
       - name: Terraform Plan - RBAC - ${{ env.TERRAFORM_WORKDIR }}
         working-directory: ${{ env.TERRAFORM_WORKDIR }}
@@ -451,7 +451,7 @@ jobs:
           TF_VAR_flink_private_rest_endpoint: ${{ env.FLINK_PRIVATE_REST_ENDPOINT }}
           TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
           TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
-#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 
 
 #---------------------------------------------------------------------------------------------------
@@ -502,7 +502,7 @@ jobs:
             -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
         env:
           ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 #
       - name: Terraform Plan - DML - ${{ env.TERRAFORM_WORKDIR }}
         working-directory: ${{ env.TERRAFORM_WORKDIR }}
@@ -512,7 +512,7 @@ jobs:
           TF_VAR_flink_private_rest_endpoint: ${{ env.FLINK_PRIVATE_REST_ENDPOINT }}
           TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
           TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
-#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 
 ############################################################
 #
@@ -771,7 +771,7 @@ jobs:
       - name: Generate rbac_flink.tf files
         shell: bash
         env:
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
           CC_PROPERTIES: ${{ vars.CC_PROPERTIES }}
           CC_SR_PROPERTIES: ${{ vars.CC_SR_PROPERTIES }}
         run: |
@@ -798,7 +798,7 @@ jobs:
             -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
         env:
           ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 #
       - name: Terraform Apply - RBAC - ${{ env.TERRAFORM_WORKDIR }}
         working-directory: ${{ env.TERRAFORM_WORKDIR }}
@@ -808,7 +808,7 @@ jobs:
           TF_VAR_flink_private_rest_endpoint: ${{ env.FLINK_PRIVATE_REST_ENDPOINT }}
           TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
           TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
-#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 
 
 #---------------------------------------------------------------------------------------------------
@@ -859,7 +859,7 @@ jobs:
             -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
         env:
           ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
-          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
   #
       - name: Terraform Apply - DML - ${{ env.TERRAFORM_WORKDIR }}
         working-directory: ${{ env.TERRAFORM_WORKDIR }}
@@ -869,7 +869,7 @@ jobs:
           TF_VAR_flink_private_rest_endpoint: ${{ env.FLINK_PRIVATE_REST_ENDPOINT }}
           TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
           TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
-#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-hv.outputs) }}
+#          HV_PEVE_SECRETS: ${{ toJson(steps.get-secrets-flink.outputs) }}
 ############################################################
 #
 #

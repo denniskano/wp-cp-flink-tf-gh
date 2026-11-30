@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-#source ./scripts/validate_yaml/validate_topics.sh
+# validate_yaml vive en stacks/eda-core/scripts/validate_yaml/
 
 #if [[ "$f" ==  ]]; then
 #"$FindPath/security/cc-azure_eu2_kafka01-rbac-$SECURITY_ENV.yaml" ]]; then
@@ -37,7 +37,7 @@ validar_topicos(){
     if [ -f $topics_yaml ]; then
       echo "Validar topicos: $topics_yaml"
       #validate_topics.sh; validate_topics $topics_yaml
-      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_topics.sh $topics_yaml
+      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_topics.sh" "$topics_yaml"
     else 
       echo "No existe: $topics_yaml"
     fi
@@ -77,7 +77,7 @@ validar_estructura_subjects(){
 
     if [ -f $subjects_yaml ]; then
       echo "Validar estructura de esquemas: $subjects_yaml"
-      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_subjects.sh $subjects_yaml
+      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_subjects.sh" "$subjects_yaml"
     else 
       echo "No existe: $subjects_yaml"
     fi
@@ -117,7 +117,7 @@ validar_estructura_rbac(){
 
     if [ -f $rbac_yaml ]; then
       echo "Validar estructura de RBAC: $rbac_yaml"
-      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_rbac.sh $rbac_yaml
+      "$(dirname "${BASH_SOURCE[0]}")/validate_yaml/validate_rbac.sh" "$rbac_yaml"
     else 
       echo "No existe: $rbac_yaml"
     fi
