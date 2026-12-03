@@ -13,7 +13,8 @@ Materializa topics Kafka como Iceberg/Delta en **storage del banco** y publica m
 | [costos.md](costos.md) | Factura Confluent + ADLS; límites de la calculadora |
 | [limitaciones.md](limitaciones.md) | Región, DR, esquema, baja del lake |
 | [mejoras-pendientes.md](mejoras-pendientes.md) | Peer review: SA desde YAML RBAC; secrets de catálogo |
-| [Tableflow-cost-calculator.xlsx](Tableflow-cost-calculator.xlsx) | Estimación editable (topic ya existe). Leer costos.md antes de citar cifras |
+| [**Tableflow-cost-calculator-MEJORADO.xlsx**](Tableflow-cost-calculator-MEJORADO.xlsx) | ✨ **Nueva versión mejorada** con combos de selección, tarifas auto-calculadas y formato visual claro |
+| [Tableflow-cost-calculator.xlsx](Tableflow-cost-calculator.xlsx) | Versión anterior (referencia) |
 
 ## Reglas fijas
 

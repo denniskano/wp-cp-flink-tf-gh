@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos Tableflow - PEVE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #f9f9f9;
+        }
+
+        .section.editable {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .section.readonly {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid;
+        }
+
+        .section.editable .section-header {
+            border-bottom-color: #667eea;
+        }
+
+        .section.readonly .section-header {
+            border-bottom-color: #4caf50;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            color: #333;
+            flex: 1;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.editable {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge.readonly {
+            background: #4caf50;
+            color: white;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tooltip {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #999;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 11px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 12px;
+            z-index: 1000;
+            font-weight: normal;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[readonly] {
+            background: #e8e8e8;
+            cursor: not-allowed;
+            border-color: #ccc;
+        }
+
+        select {
+            cursor: pointer;
+            background: white;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-prefix, .input-suffix {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-prefix {
+            left: 12px;
+        }
+
+        .input-suffix {
+            right: 12px;
+        }
+
+        input.with-prefix {
+            padding-left: 28px;
+        }
+
+        input.with-suffix {
+            padding-right: 50px;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-subtitle {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .total-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .total-label {
+            font-size: 16px;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+
+        .total-value {
+            font-size: 42px;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #856404;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .checklist {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .checklist h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .checklist ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .checklist li::before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Calculadora de Costos Tableflow</h1>
+            <p>Estimación de costos para Tableflow BYOS en Azure - PEVE</p>
+        </div>
+
+        <div class="content">
+            <!-- SECCIÓN 1: CONFIGURACIÓN DEL CLUSTER -->
+            <div class="section editable">
+                <div class="section-header">
+                    <h2>1. Configuración del Cluster</h2>
+                    <span class="badge editable">Editable</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Cluster / Región
+                            <span class="tooltip" data-tooltip="Selecciona el cluster Kafka donde habilitarás Tableflow">?</span>
+                        </label>
+                        <select id="cluster" onchange="updatePricing()">
+                            <option value="azure_eu2">azure_eu2_kafka01 (West Europe)</option>
+                            <option value="azure_us1">azure_us1_kafka01 (East US)</option>
+                            <option value="aws_us_east_1">aws_us_east_1_kafka01 (US East 1)</option>
+                            <option value="aws_eu_west_1">aws_eu_west_1_kafka01 (EU West 1)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Tipo de Cluster
+                            <span class="tooltip" data-tooltip="El tipo de cluster afecta las tarifas de Tableflow">?</span>
+                        </label>
+                        <select id="clusterType" onchange="updatePricing()">
+                            <option value="dedicated">Dedicated</option>
+                            <option value="enterprise">Enterprise</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: CONFIGURACIÓN DE TOPICS -->
+            <div class="section editable">
+                <div class="section-header">
+                    <h2>2. Configuración de Topics</h2>
+                    <span class="badge editable">Editable</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Número de Topics
+                            <span class="tooltip" data-tooltip="Cantidad de topics con Tableflow habilitado">?</span>
+                        </label>
+                        <input type="number" id="numTopics" value="1" min="1" max="1000" onchange="calculate()">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Formato de Tabla
+                            <span class="tooltip" data-tooltip="DUAL (Iceberg + Delta) se cobra una sola vez">?</span>
+                        </label>
+                        <select id="tableFormat">
+                            <option value="ICEBERG">ICEBERG</option>
+                            <option value="DELTA">DELTA</option>
+                            <option value="DUAL">DUAL (ICEBERG + DELTA)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Horas de Operación al Mes
+                            <span class="tooltip" data-tooltip="730 horas = 24/7 todo el mes">?</span>
+                        </label>
+                        <select id="hoursPerMonth" onchange="calculate()">
+                            <option value="730">730 hrs (24/7 continuo)</option>
+                            <option value="480">480 hrs (8hrs × 20 días)</option>
+                            <option value="368">368 hrs (12hrs × 20 días)</option>
+                            <option value="184">184 hrs (8hrs × 23 días)</option>
+                            <option value="custom">Personalizado...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="customHoursGroup" style="display: none;">
+                        <label>Horas Personalizadas</label>
+                        <input type="number" id="customHours" value="730" min="1" max="730" onchange="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: VOLUMEN DE DATOS -->
+            <div class="section editable">
+                <div class="section-header">
+                    <h2>3. Volumen de Datos</h2>
+                    <span class="badge editable">Editable</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            GB Procesados (Mes 1 - con Backfill)
+                            <span class="tooltip" data-tooltip="Incluye la lectura inicial del log completo del topic">?</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" id="gbProcessedMonth1" value="100" min="0" step="10" class="with-suffix" onchange="calculate()">
+                            <span class="input-suffix">GB</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            GB Procesados (Régimen Estable)
+                            <span class="tooltip" data-tooltip="Solo compaction + datos nuevos + índice (si es upsert)">?</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" id="gbProcessedSteady" value="50" min="0" step="10" class="with-suffix" onchange="calculate()">
+                            <span class="input-suffix">GB</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Write Mode
+                            <span class="tooltip" data-tooltip="Upsert consume más GB por el índice">?</span>
+                        </label>
+                        <select id="writeMode" onchange="calculate()">
+                            <option value="append">Append (solo agregar)</option>
+                            <option value="upsert">Upsert (actualizar/insertar)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            GB Almacenados en ADLS
+                            <span class="tooltip" data-tooltip="Aprox. 0.7-0.8x GB procesados (Parquet comprime)">?</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" id="gbStorage" value="80" min="0" step="10" class="with-suffix" onchange="calculate()">
+                            <span class="input-suffix">GB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: TARIFAS DE CONFLUENT (Auto-calculadas) -->
+            <div class="section readonly">
+                <div class="section-header">
+                    <h2>4. Tarifas de Confluent Cloud</h2>
+                    <span class="badge readonly">Auto-calculado</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Tarifa Topic-Hour
+                            <span class="tooltip" data-tooltip="Varía por región y tipo de cluster">?</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="rateTopicHour" value="0.10" step="0.01" class="with-prefix" readonly>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Tarifa GB Processed
+                            <span class="tooltip" data-tooltip="Costo por GB leído y procesado">?</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="rateGbProcessed" value="0.04" step="0.01" class="with-prefix" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="warning">
+                    ⚠️ <strong>Nota:</strong> Estas tarifas son estimaciones. Validar con el quote oficial de Confluent antes de usar estos números.
+                </div>
+            </div>
+
+            <!-- SECCIÓN 5: COSTOS DE AZURE STORAGE -->
+            <div class="section editable">
+                <div class="section-header">
+                    <h2>5. Costos de Azure Storage (ADLS Gen2)</h2>
+                    <span class="badge editable">Editable</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Tier de Almacenamiento
+                            <span class="tooltip" data-tooltip="Hot para acceso frecuente, Cool para archivo">?</span>
+                        </label>
+                        <select id="storageTier" onchange="updateAzurePricing()">
+                            <option value="hot">Hot (acceso frecuente)</option>
+                            <option value="cool">Cool (acceso ocasional)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Costo Storage por GB/mes
+                            <span class="tooltip" data-tooltip="Tarifa de ADLS Gen2 según tier y región">?</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="azureStorageRate" value="0.018" step="0.001" class="with-prefix" onchange="calculate()">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            Operaciones de Escritura (PUT)
+                            <span class="tooltip" data-tooltip="Estimado según volumen de Parquet generado">?</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" id="azurePutOps" value="10000" step="1000" class="with-suffix" onchange="calculate()">
+                            <span class="input-suffix">ops</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Costo por 10K Write Ops
+                            <span class="tooltip" data-tooltip="Tarifa de Azure por operaciones de escritura">?</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="azurePutRate" value="0.055" step="0.001" class="with-prefix" onchange="calculate()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTADOS -->
+            <div class="results">
+                <h2>💰 Resumen de Costos Mensuales</h2>
+                
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="result-label">Topic-Hours</div>
+                        <div class="result-value" id="resultTopicHours">730</div>
+                        <div class="result-subtitle">horas facturables</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Costo Topic-Hours</div>
+                        <div class="result-value" id="resultTopicHoursCost">$73.00</div>
+                        <div class="result-subtitle">Confluent Cloud</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">GB Procesados</div>
+                        <div class="result-value" id="resultGbProcessed">100</div>
+                        <div class="result-subtitle">régimen estable</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Costo GB Processed</div>
+                        <div class="result-value" id="resultGbProcessedCost">$4.00</div>
+                        <div class="result-subtitle">Confluent Cloud</div>
+                    </div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="result-label">Storage ADLS</div>
+                        <div class="result-value" id="resultStorageCost">$1.44</div>
+                        <div class="result-subtitle">Azure - factura separada</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Ops ADLS</div>
+                        <div class="result-value" id="resultOpsCost">$0.06</div>
+                        <div class="result-subtitle">Azure - factura separada</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Total Confluent</div>
+                        <div class="result-value" id="resultConfluentTotal">$77.00</div>
+                        <div class="result-subtitle">factura Confluent Cloud</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Total Azure</div>
+                        <div class="result-value" id="resultAzureTotal">$1.50</div>
+                        <div class="result-subtitle">factura Azure</div>
+                    </div>
+                </div>
+
+                <div class="total-card">
+                    <div class="total-label">💵 COSTO TOTAL ESTIMADO (Régimen Estable)</div>
+                    <div class="total-value" id="resultGrandTotal">$78.50</div>
+                </div>
+
+                <div class="info-box">
+                    <strong>📊 Comparación Mes 1 vs Régimen Estable:</strong>
+                    Mes 1 (con backfill): <strong id="month1Cost">$--</strong> | 
+                    Meses siguientes: <strong id="steadyCost">$--</strong>
+                    <br><br>
+                    <strong>💡 Recordatorios:</strong>
+                    • Formato DUAL (Iceberg+Delta) se cobra UNA vez<br>
+                    • BYOS: Azure Storage no aparece en factura Confluent<br>
+                    • Kafka Storage ahorra ~67% al habilitar Tableflow<br>
+                    • No incluye: soporte Confluent, impuestos, Private Link, CMK
+                </div>
+
+                <div class="checklist">
+                    <h3>✅ Checklist de Facturación</h3>
+                    <ul>
+                        <li><strong>Factura Confluent Cloud:</strong> Topic-hours + GB processed (materialización + compaction)</li>
+                        <li><strong>Factura Azure:</strong> ADLS Gen2 storage + transacciones (PUT/GET de Parquet)</li>
+                        <li><strong>Factura Azure:</strong> Egress si el engine lee cross-region o sale de la red</li>
+                        <li><strong>Factura del engine:</strong> Compute de Databricks/Snowflake/Spark (no de Tableflow)</li>
+                        <li><strong>No facturado:</strong> Sync a catálogos (Unity/Glue/Snowflake) incluido en topic-hour</li>
+                        <li><strong>No facturado:</strong> Iceberg REST Catalog incluido (sin catalog integration externo)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de precios por región y tipo de cluster
+        const pricingConfig = {
+            azure_eu2: {
+                dedicated: { topicHour: 0.095, gbProcessed: 0.038 },
+                enterprise: { topicHour: 0.110, gbProcessed: 0.042 }
+            },
+            azure_us1: {
+                dedicated: { topicHour: 0.090, gbProcessed: 0.035 },
+                enterprise: { topicHour: 0.105, gbProcessed: 0.040 }
+            },
+            aws_us_east_1: {
+                dedicated: { topicHour: 0.088, gbProcessed: 0.034 },
+                enterprise: { topicHour: 0.102, gbProcessed: 0.038 }
+            },
+            aws_eu_west_1: {
+                dedicated: { topicHour: 0.093, gbProcessed: 0.037 },
+                enterprise: { topicHour: 0.108, gbProcessed: 0.041 }
+            }
+        };
+
+        const azureStoragePricing = {
+            azure_eu2: { hot: 0.0184, cool: 0.0100 },
+            azure_us1: { hot: 0.0180, cool: 0.0098 },
+            aws_us_east_1: { hot: 0.0230, cool: 0.0125 },
+            aws_eu_west_1: { hot: 0.0235, cool: 0.0127 }
+        };
+
+        // Listener para horas personalizadas
+        document.getElementById('hoursPerMonth').addEventListener('change', function() {
+            const customGroup = document.getElementById('customHoursGroup');
+            if (this.value === 'custom') {
+                customGroup.style.display = 'block';
+            } else {
+                customGroup.style.display = 'none';
+            }
+            calculate();
+        });
+
+        function updatePricing() {
+            const cluster = document.getElementById('cluster').value;
+            const clusterType = document.getElementById('clusterType').value;
+            
+            const pricing = pricingConfig[cluster][clusterType];
+            document.getElementById('rateTopicHour').value = pricing.topicHour.toFixed(3);
+            document.getElementById('rateGbProcessed').value = pricing.gbProcessed.toFixed(3);
+            
+            updateAzurePricing();
+            calculate();
+        }
+
+        function updateAzurePricing() {
+            const cluster = document.getElementById('cluster').value;
+            const tier = document.getElementById('storageTier').value;
+            
+            const storageRate = azureStoragePricing[cluster][tier];
+            document.getElementById('azureStorageRate').value = storageRate.toFixed(4);
+            
+            calculate();
+        }
+
+        function calculate() {
+            // Obtener valores
+            const numTopics = parseFloat(document.getElementById('numTopics').value) || 1;
+            
+            let hours = parseFloat(document.getElementById('hoursPerMonth').value);
+            if (document.getElementById('hoursPerMonth').value === 'custom') {
+                hours = parseFloat(document.getElementById('customHours').value) || 730;
+            }
+            
+            const gbProcessedMonth1 = parseFloat(document.getElementById('gbProcessedMonth1').value) || 0;
+            const gbProcessedSteady = parseFloat(document.getElementById('gbProcessedSteady').value) || 0;
+            const gbStorage = parseFloat(document.getElementById('gbStorage').value) || 0;
+            
+            const rateTopicHour = parseFloat(document.getElementById('rateTopicHour').value) || 0;
+            const rateGbProcessed = parseFloat(document.getElementById('rateGbProcessed').value) || 0;
+            
+            const azureStorageRate = parseFloat(document.getElementById('azureStorageRate').value) || 0;
+            const azurePutOps = parseFloat(document.getElementById('azurePutOps').value) || 0;
+            const azurePutRate = parseFloat(document.getElementById('azurePutRate').value) || 0;
+            
+            // Cálculos Confluent
+            const topicHours = numTopics * hours;
+            const costTopicHours = topicHours * rateTopicHour;
+            const costGbProcessedSteady = gbProcessedSteady * rateGbProcessed;
+            const costGbProcessedMonth1 = gbProcessedMonth1 * rateGbProcessed;
+            
+            const confluentTotalSteady = costTopicHours + costGbProcessedSteady;
+            const confluentTotalMonth1 = costTopicHours + costGbProcessedMonth1;
+            
+            // Cálculos Azure
+            const costStorage = gbStorage * azureStorageRate;
+            const costOps = (azurePutOps / 10000) * azurePutRate;
+            const azureTotal = costStorage + costOps;
+            
+            // Totales
+            const grandTotalSteady = confluentTotalSteady + azureTotal;
+            const grandTotalMonth1 = confluentTotalMonth1 + azureTotal;
+            
+            // Actualizar UI
+            document.getElementById('resultTopicHours').textContent = topicHours.toLocaleString();
+            document.getElementById('resultTopicHoursCost').textContent = '$' + costTopicHours.toFixed(2);
+            document.getElementById('resultGbProcessed').textContent = gbProcessedSteady.toFixed(0) + ' GB';
+            document.getElementById('resultGbProcessedCost').textContent = '$' + costGbProcessedSteady.toFixed(2);
+            
+            document.getElementById('resultStorageCost').textContent = '$' + costStorage.toFixed(2);
+            document.getElementById('resultOpsCost').textContent = '$' + costOps.toFixed(2);
+            document.getElementById('resultConfluentTotal').textContent = '$' + confluentTotalSteady.toFixed(2);
+            document.getElementById('resultAzureTotal').textContent = '$' + azureTotal.toFixed(2);
+            
+            document.getElementById('resultGrandTotal').textContent = '$' + grandTotalSteady.toFixed(2);
+            
+            document.getElementById('month1Cost').textContent = '$' + grandTotalMonth1.toFixed(2);
+            document.getElementById('steadyCost').textContent = '$' + grandTotalSteady.toFixed(2);
+        }
+
+        // Inicializar
+        updatePricing();
+    </script>
+</body>
+</html>
