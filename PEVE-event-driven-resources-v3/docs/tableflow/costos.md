@@ -4,7 +4,7 @@ Modelo PEVE: **solo BYOS**. El lake (ADLS Gen2, o S3 si el cluster es AWS) es de
 
 Supuesto de esta nota y de [Tableflow-cost-calculator.xlsx](Tableflow-cost-calculator.xlsx): el topic Kafka **ya existe**. No se incluye crear el topic, particiones ni el Schema Registry base.
 
-Fuentes de producto (dic-2026): [Tableflow Billing](https://docs.confluent.io/cloud/current/topics/tableflow/concepts/tableflow-billing.html), [billing general](https://docs.confluent.io/cloud/current/billing/overview.html). Las tarifas unitarias **no están publicadas** en esa doc; la página de pricing describe el modelo (topics $/h + GB procesados) sin números de Tableflow. Las celdas amarillas del Excel son estimaciones editables. Validar contra el quote o el contrato BCP antes de usar una cifra.
+Fuentes de producto: [Tableflow Billing](https://docs.confluent.io/cloud/current/topics/tableflow/concepts/tableflow-billing.html), [billing general](https://docs.confluent.io/cloud/current/billing/overview.html). Las tarifas del perfil de ejemplo son ilustrativas. Para estimar un clúster real, usa los precios de su cotización o contrato.
 
 ## Qué cobra Confluent
 
@@ -22,13 +22,13 @@ No hay fee de activación. El cobro empieza al habilitar el topic y se corta al 
 
 ### Mes 1 vs régimen estable
 
-`GB processed` del primer mes incluye el **backfill**: Tableflow lee el topic desde el inicio del log (retención que todavía exista). Después el variable es sobre todo compaction y, si el write mode es upsert, el índice. Un solo número mensual en el Excel mezcla ambos. Para un estimado serio, separar GB de backfill y GB mensuales de mantenimiento.
+`GB processed` del primer mes incluye el **backfill**: Tableflow lee el topic desde el inicio del log (retención que todavía exista). En el Excel, separar esa lectura inicial de los GiB procesados del mes para no contarla dos veces.
 
 ### Kafka storage
 
 Al habilitar Tableflow, Confluent indica que **deja de cobrar la replicación de storage de Kafka** de ese topic, con un ahorro efectivo de hasta ~67%. El storage base del topic sigue existiendo.
 
-La página de pricing de Kafka publica ~$0.08/GB-mes como precio **pre-replicación**. El Excel multiplica ese valor por el factor de réplica (default 3) y lo resta del total. Eso puede **sobreestimar el ahorro** si $0.08 ya no incluye la réplica. Tratar `05_RESULTADO` filas de ahorro y el total neto como ilustración, no como factura, hasta contrastar con un invoice del cluster.
+El modelo no incluye costos ni ahorros de almacenamiento Kafka. Contrastar cualquier ahorro por separado con la factura del cluster.
 
 ## Qué cobra el banco (fuera de Confluent)
 
@@ -41,28 +41,16 @@ La página de pricing de Kafka publica ~$0.08/GB-mes como precio **pre-replicaci
 | Compute del engine que consulta la tabla | Factura del engine, no de Tableflow |
 | Plan de soporte Confluent (mínimo o % del uso) e impuestos | Factura Confluent, no está en el Excel |
 
-El footprint en el lake no es 1:1 con el GB retenido en Kafka: Parquet comprime, y la compaction reescribe archivos. La hoja `04_BYOS_Azure` usa GB, $/GB-mes y ops/GB que hay que editar. No incluye egress ni private endpoints.
+Los ítems de esta sección quedan fuera de la calculadora. Los GiB procesados por Tableflow miden lecturas de procesamiento, no capacidad almacenada.
 
 Provider integration e IAM son costo operativo (una vez por storage), no un meter `TABLEFLOW_*`.
 
 ## Cómo usar la calculadora
 
-1. `02_INPUTS`: topics, horas/mes (730 ≈ 24×7), GB processed, modo `BYOS`, GB y tarifas ADLS.
-2. `03_RATES`: reemplazar topic-hour y $/GB con el quote. Los tramos 11–1000 topics del Excel son una reconstrucción; la doc solo describe el cobro por topic-hora, no publica la tabla de tiers ni si el descuento es marginal o sobre el volumen entero.
-3. `05_RESULTADO`: Confluent (topic-hours + GB) + ADLS. Ignorar CMS si el modo es BYOS.
-4. `06_ESCENARIOS`: números **fijos** (730 h, $0.04/GB, lake ≈ 0.8 × GB processed). No se recalculan si cambias `03_RATES`. El número vivo está en `05_RESULTADO`.
-5. `07_CHECKLIST`: qué entra en cada factura.
+1. En `Estimación`, selecciona el perfil de clúster/región, el modo y el formato. El perfil **Ejemplo** permite probar el libro sin cotización. Para presupuestar, usa uno de los perfiles de contrato y completa los precios unitarios en `Tarifas`; no se descargan precios en vivo.
+2. Edita solo las celdas amarillas. Para cada período indica topics, horas facturables por topic y GiB procesados agregados entre todos los topics. Si no tienen el mismo horario, calcula los grupos por separado.
+3. Ingresa el backfill adicional solo en el primer mes y los GiB de índice solo en upsert. El formato dual no multiplica ningún cargo. Un perfil sin los precios necesarios no muestra un total.
 
-Ejemplo con defaults del archivo (1 topic, 730 h, tarifa ilustrativa $0.10/topic-hora, 100 GB × $0.04): ~$73 + ~$4 ≈ **$77/mes Confluent**, más ADLS. Esa tarifa no está confirmada.
+Ejemplo ilustrativo en USD: 1 topic × 730 h × 0.10 = 73.00. Primer mes: (100 + 40 de backfill) × 0.04 = 5.60 adicionales, **78.60** en total. Mes estable: 50 × 0.04 = 2.00 adicionales, **75.00** en total.
 
-### Límites conocidos del Excel
-
-Peer review (dic-2026), sin corregir en el archivo:
-
-- Tarifas y tramos no verificados contra pricing público ni quote.
-- Ahorro de replicación Kafka puede estar inflado (ver arriba). `B38` lo resta del total.
-- No separa backfill del mes 1 ni el índice upsert (hay un input, default 0).
-- `ICEBERG+DELTA` y las tarifas de requests CMS no cambian ninguna fórmula. Un typo en `Storage mode` distinto de `CMS` deja CMS en $0 sin avisar.
-- BYOS de escenarios confunde flujo mensual (GB processed) con acumulado en el lake.
-- No incluye soporte Confluent ni impuestos. Horas parciales se redondean a 730.
-- El archivo no trae valores cacheados: Excel recalcula al abrir; un visor que no evalúe fórmulas muestra celdas vacías.
+**Reproducción:** con Python 3 y `XlsxWriter`, ejecutar `python3 calculadora/generar.py` desde este directorio. Para validar el archivo distribuido con `openpyxl` y LibreOffice Calc, ejecutar `python3 calculadora/validar.py`. Las pruebas recalculan copias temporales, no el archivo de trabajo.
