@@ -1,0 +1,16 @@
+# Ejemplo. Topics azc-peve-ejemplo-alerta y azc-peve-ejemplo-triage tienen que existir
+# en PEVE-event-driven-resources-v3 antes de copiar este archivo a un pipeline.
+# resumen_sin_pii no debe traer PAN, CIC ni id de cliente.
+statement-name: "statement-dml-run-agent-peve-triage"
+flink-compute-pool: "CP_AZC_EU2_DES_PEVE_01"
+service-account: "REPLACE_SA"
+api-key: "REPLACE_AK"
+stopped: "true"
+statement: |
+  INSERT INTO `azc-peve-ejemplo-triage`
+  SELECT
+    alerta_id,
+    resumen_sin_pii,
+    response
+  FROM `azc-peve-ejemplo-alerta` /*+ OPTIONS('scan.startup.mode'='latest-offset') */,
+  LATERAL TABLE(AI_RUN_AGENT('peve_triage_agent', resumen_sin_pii, alerta_id));

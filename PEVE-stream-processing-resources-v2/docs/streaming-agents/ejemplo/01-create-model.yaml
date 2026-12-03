@@ -1,0 +1,19 @@
+# Ejemplo. No vive bajo {CODAPP}/{env}/{pipeline}/statement/: el workflow no lo despliega.
+# Copiar solo después de la connection azureopenai-chat-des.
+statement-name: "statement-ddl-create-model-peve-triage"
+flink-compute-pool: "CP_AZC_EU2_DES_PEVE_01"
+service-account: "REPLACE_SA"
+api-key: "REPLACE_AK"
+stopped: "true"
+statement: |
+  CREATE MODEL IF NOT EXISTS peve_triage_llm
+  INPUT (resumen STRING)
+  OUTPUT (response STRING)
+  COMMENT 'Triage de alertas ya filtradas. Solo texto sin PII.'
+  WITH (
+    'provider' = 'azureopenai',
+    'task' = 'text_generation',
+    'azureopenai.connection' = 'azureopenai-chat-des',
+    'azureopenai.model_version' = 'REPLACE_DEPLOYMENT',
+    'azureopenai.system_prompt' = 'Clasifica la alerta en BAJA, MEDIA o ALTA y da un motivo de una linea. No inventes datos que no esten en el texto.'
+  );

@@ -21,6 +21,15 @@ stacks/flink-statements/rbac_flink.tf
 stacks/flink-statements/data_sa_flink.tf
 stacks/flink-statements/stmt_flink.tf
 stacks/flink-statements/data_cp_flink.tf
+stacks/flink-connections/conn_flink.tf
+stacks/flink-connections/data_cp_flink.tf
+stacks/flink-connections/data_sa_flink.tf
+stacks/tableflow/tableflow_topics.tf
+stacks/tableflow/data_provider_integration.tf
+stacks/tableflow/catalog_integrations.tf
+stacks/tableflow/rbac_tableflow.tf
+stacks/tableflow/data_sa_tableflow.tf
+stacks/tableflow/data_environment.tf
 cc_sr_properties.json
 local_data_cp.txt
 *.with.environment

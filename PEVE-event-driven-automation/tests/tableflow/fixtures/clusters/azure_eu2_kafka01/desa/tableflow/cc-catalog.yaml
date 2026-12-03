@@ -1,0 +1,5 @@
+catalog_integrations:
+  - display-name: unity-peve-des
+    type: unity
+    workspace-endpoint: "https://adb-xxxx.azuredatabricks.net"
+    catalog-name: main

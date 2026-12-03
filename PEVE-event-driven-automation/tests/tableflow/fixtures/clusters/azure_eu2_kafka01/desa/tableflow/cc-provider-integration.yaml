@@ -1,0 +1,3 @@
+provider_integrations:
+  - display-name: peve-tableflow-byos-des
+    cloud: azure

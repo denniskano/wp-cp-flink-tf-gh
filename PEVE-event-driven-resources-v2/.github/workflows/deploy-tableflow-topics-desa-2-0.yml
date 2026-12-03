@@ -1,0 +1,338 @@
+name: Deploy Tableflow Topics-Desa-2.0
+#
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Terraform action (solo plan-apply; sin destroy)'
+        required: true
+        default: 'plan-apply'
+        type: choice
+        options:
+          - plan-apply
+      CLUSTER:
+        description: 'Nombre lógico del cluster (ej. azure_eu2_kafka01)'
+        required: true
+        type: string
+        default: 'azure_eu2_kafka01'
+      CODAPP:
+        description: 'Código aplicación 4 letras o XXXX-PARTNER'
+        required: true
+        type: string
+      iac_ref:
+        description: 'Branch/tag/SHA de PEVE-event-driven-automation'
+        required: false
+        type: string
+        default: 'master'
+run-name: >
+  ${{ github.event.inputs.CODAPP }} ${{ github.event.inputs.CLUSTER }} ${{ github.workflow }} [${{ github.event.inputs.action }}]
+
+env:
+  VAULT_ADDR: "https://vaultdev.lima.bcp.com.pe:443"
+  COD_APP: ${{ github.event.inputs.CODAPP }}
+  TF_VAR_tableflow_dir: "./externo/${{ github.event.inputs.CODAPP }}/desa/tableflow"
+  TERRAFORM_VERSION: "1.5.0"
+  TERRAFORM_WORKDIR: iac/stacks/tableflow
+  RESOURCE_GROUP_NAME: RSGREU2PEVED01
+  STORAGE_CONTAINER_NAME: tf-tableflow-dev
+  STORAGE_CONTAINER_APP_PATH: dev/${{ github.event.inputs.CODAPP }}/${{ github.event.inputs.CLUSTER }}/ccloud-tableflow/tf-tableflow.tfstate
+  SERVICE_ACCOUNT: SA_AZC_DES_PEVE_TABLEFLOW_01
+  API_KEY_TERRAFORM: AK_AZC_DES_PEVE_CRMAN_COMPPOOL_01
+  API_KEY_TABLEFLOW: AK_AZC_DES_PEVE_TABLEFLOW_01
+  ENVIRONMENT_HV: dev
+  VAULT_KV_MOUNT: peve
+  BRANCH_AUTOMATION: automation-v3-flink-stream-processing
+  GITHUB_APP_ID: ${{ vars.NUM_GITHUB_APP_ID }}
+  OWNER_EXTERNO: "BCP-Integration-Automation"
+  REPO_EXTERNO: "PEVE-event-driven-resources-v3"
+  OWNER_IAC: "BCP-Integration-Automation"
+  REPO_IAC: "PEVE-event-driven-automation"
+  BRANCH_IAC: ${{ github.event.inputs.iac_ref || 'master' }}
+  RESOURCES_BRANCH_EXTERNO: master
+
+jobs:
+  PREPARE:
+    name: "Prepare: ${{ github.event.inputs.CODAPP }} *** ${{ github.ref_name }}"
+    runs-on: arc-runner-prod-set
+    environment: APP_AUTOMATION_BOT
+    outputs:
+      CIPHER: ${{ steps.enc.outputs.CIPHER }}
+      HOST: ${{ steps.enc.outputs.HOST }}
+    steps:
+      - name: Install basic tools
+        run: sudo apt-get update >/dev/null 2>&1; sudo apt-get install jq unzip git tree ca-certificates gettext -y >/dev/null 2>&1
+      - name: Validate Branch Workflow
+        run: |
+          if [[ "${{ env.BRANCH_AUTOMATION }}" != "${{ github.ref_name }}" ]]; then
+            echo "Solo rama ${{ env.BRANCH_AUTOMATION }}"; exit 1
+          fi
+      - name: Get GithubApp from Secrets HV
+        id: get-ghapp-peve-key
+        uses: hashicorp/vault-action@v3
+        with:
+          url: https://vault.lima.bcp.com.pe:443
+          tlsSkipVerify: true
+          method: approle
+          roleId: ${{ secrets.APP_ROLEID_PEVE_PROD }}
+          secretId: ${{ secrets.APP_ROLESECRET_PEVE_PROD }}
+          secrets: |
+            cos/kv2/data/prod/peve/ccloud/ghapp_peve_self_service_pk secret | ghapp_peve_self_service_pk ;
+      - name: Generar token desde GitHub App
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ env.GITHUB_APP_ID }}
+          private-key: ${{ steps.get-ghapp-peve-key.outputs.ghapp_peve_self_service_pk }}
+          owner: ${{ env.OWNER_EXTERNO }}
+          repositories: |
+            ${{ env.REPO_EXTERNO }}
+            ${{ env.REPO_IAC }}
+          skip-token-revoke: true
+      - name: Checkout resources repo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH_AUTOMATION }}
+          path: resources
+      - name: Cifrar token
+        id: enc
+        uses: ./resources/.github/actions/single-encrypt
+        with:
+          plaintext: ${{ steps.app-token.outputs.token }}
+          extra_key: ${{ secrets.APP_ROLEID_PEVE_DESA }}
+
+      - name: Validate User
+        if: ${{ github.event.sender.type == 'Bot' }}
+        run: |
+          echo "Usuario no permitido: ${{ github.actor }} (Bot)"
+          echo "exit 1: ACTIVAR CUANDO SE EJECUTE CON BOT"
+
+      - name: Console user
+        if: ${{ github.event.sender.type != 'Bot' }}
+        run: |
+          echo "Usuario permitido: ${{ github.actor }}"
+
+  ci-tableflow-topics:
+    name: "CI Tableflow Topics: ${{ github.event.inputs.CODAPP }}"
+    runs-on: arc-runner-desa-set
+    environment: APP_PEVE_CI_DESA
+    needs: PREPARE
+    steps:
+      - name: Install basic tools
+        run: sudo apt-get update >/dev/null 2>&1; sudo apt-get install jq unzip git wget tree ca-certificates gettext -y >/dev/null 2>&1
+      - name: Checkout resources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH_AUTOMATION }}
+          path: resources
+      - name: Decrypt
+        id: dec
+        uses: ./resources/.github/actions/single-decrypt
+        with:
+          ciphertext: ${{ needs.PREPARE.outputs.CIPHER }}
+          host: ${{ needs.PREPARE.outputs.HOST }}
+          extra_key: ${{ secrets.APP_ROLEID_PEVE_DESA }}
+      - run: echo "GHAPP_TOKEN_REPO_V3=${{ steps.dec.outputs.plaintext }}" >> "$GITHUB_ENV"
+      - name: Checkout YAML v3
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.OWNER_EXTERNO }}/${{ env.REPO_EXTERNO }}
+          ref: ${{ env.RESOURCES_BRANCH_EXTERNO }}
+          token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
+          path: ./externo
+      - name: Checkout IAC
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.OWNER_IAC }}/${{ env.REPO_IAC }}
+          ref: ${{ env.BRANCH_IAC }}
+          token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
+          path: ./iac
+      - run: chmod -R a+x iac/stacks/tableflow/scripts
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+      - uses: ./resources/.github/actions/install-yq
+      - run: echo "$HOME/bin" >> $GITHUB_PATH
+      - name: Validate topics YAML
+        run: ./iac/stacks/tableflow/scripts/validate-topics-yaml.sh "${{ env.TF_VAR_tableflow_dir }}"
+      - name: Resolve Tableflow SA from RBAC YAML
+        shell: bash
+        run: |
+          set -euo pipefail
+          CLUSTER="${{ github.event.inputs.CLUSTER }}"
+          SEC="$(find "./externo/clusters/${CLUSTER}/desa/security" -maxdepth 1 -type f -name 'cc-tableflow-rbac-*.yaml' | head -1)"
+          if [[ -z "${SEC}" ]]; then
+            echo "❌ falta cc-tableflow-rbac-*.yaml en clusters/${CLUSTER}/desa/security"
+            exit 1
+          fi
+          SA="$(yq -r '.tableflow_rbac."service-account" // ""' "${SEC}")"
+          if [[ -z "${SA}" ]]; then
+            echo "❌ service-account vacío en ${SEC}"
+            exit 1
+          fi
+          echo "SERVICE_ACCOUNT=${SA}" >> "$GITHUB_ENV"
+          echo "SA from YAML: ${SA} (file=$(basename "${SEC}"))"
+
+      - name: Extract IDs
+        run: |
+          CLUSTER="${{ github.event.inputs.CLUSTER }}"
+          ENVIRONMENT_ID=$(echo '${{ vars.CC_PROPERTIES }}' | jq -r --arg c "$CLUSTER" '.[$c].environment_id')
+          KAFKA_CLUSTER_ID=$(echo '${{ vars.CC_PROPERTIES }}' | jq -r --arg c "$CLUSTER" '.[$c].cluster_id // .[$c].kafka_cluster_id')
+          if [ -z "$ENVIRONMENT_ID" ] || [ "$ENVIRONMENT_ID" = "null" ]; then echo "❌ environment_id for $CLUSTER"; exit 1; fi
+          if [ -z "$KAFKA_CLUSTER_ID" ] || [ "$KAFKA_CLUSTER_ID" = "null" ]; then echo "❌ kafka_cluster_id for $CLUSTER"; exit 1; fi
+          echo "ENVIRONMENT_ID=$ENVIRONMENT_ID" >> $GITHUB_ENV
+          echo "KAFKA_CLUSTER_ID=$KAFKA_CLUSTER_ID" >> $GITHUB_ENV
+
+      - name: Vault secrets
+        uses: hashicorp/vault-action@v2
+        with:
+          url: ${{ env.VAULT_ADDR }}
+          tlsSkipVerify: true
+          method: approle
+          roleId: ${{ secrets.APP_ROLEID_PEVE_DESA }}
+          secretId: ${{ secrets.APP_ROLESECRET_PEVE_DESA }}
+          secrets: |
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TERRAFORM }} username | CONFLUENT_CLOUD_API_KEY ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TERRAFORM }} password | CONFLUENT_CLOUD_API_SECRET ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TABLEFLOW }} username | TABLEFLOW_API_KEY ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TABLEFLOW }} password | TABLEFLOW_API_SECRET ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/PEVE_GHA_ARM_ACCESS_KEY secret | PEVE_GHA_ARM_ACCESS_KEY ;
+      - name: Generate tf
+        run: |
+          set -euo pipefail
+          ./iac/stacks/tableflow/scripts/gen_tableflow_topics_dinamic.sh \
+            "${{ env.TF_VAR_tableflow_dir }}" \
+            "${{ env.TERRAFORM_WORKDIR }}"
+      - name: Terraform Init
+        working-directory: ${{ env.TERRAFORM_WORKDIR }}
+        env:
+          ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
+        run: |
+          terraform init \
+            -backend-config="storage_account_name=${{ vars.STORAGE_ACCOUNT_NAME }}" \
+            -backend-config="container_name=${{ env.STORAGE_CONTAINER_NAME }}" \
+            -backend-config="key=${{ env.STORAGE_CONTAINER_APP_PATH }}" \
+            -backend-config="resource_group_name=${{ env.RESOURCE_GROUP_NAME }}" \
+            -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
+      - name: Terraform Plan
+        working-directory: ${{ env.TERRAFORM_WORKDIR }}
+        run: terraform plan
+        env:
+          TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
+          TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
+          TF_VAR_tableflow_api_key: ${{ env.TABLEFLOW_API_KEY }}
+          TF_VAR_tableflow_api_secret: ${{ env.TABLEFLOW_API_SECRET }}
+          TF_VAR_environment_id: ${{ env.ENVIRONMENT_ID }}
+          TF_VAR_kafka_cluster_id: ${{ env.KAFKA_CLUSTER_ID }}
+
+  cd-tableflow-topics:
+    name: "CD Tableflow Topics: ${{ github.event.inputs.CODAPP }}"
+    runs-on: arc-runner-desa-set
+    environment: APP_PEVE_CD_DESA
+    needs: [PREPARE, ci-tableflow-topics]
+    steps:
+      - name: Install basic tools
+        run: sudo apt-get update >/dev/null 2>&1; sudo apt-get install jq unzip git wget tree ca-certificates gettext -y >/dev/null 2>&1
+      - name: Checkout resources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH_AUTOMATION }}
+          path: resources
+      - name: Decrypt
+        id: dec
+        uses: ./resources/.github/actions/single-decrypt
+        with:
+          ciphertext: ${{ needs.PREPARE.outputs.CIPHER }}
+          host: ${{ needs.PREPARE.outputs.HOST }}
+          extra_key: ${{ secrets.APP_ROLEID_PEVE_DESA }}
+      - run: echo "GHAPP_TOKEN_REPO_V3=${{ steps.dec.outputs.plaintext }}" >> "$GITHUB_ENV"
+      - name: Checkout YAML v3
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.OWNER_EXTERNO }}/${{ env.REPO_EXTERNO }}
+          ref: ${{ env.RESOURCES_BRANCH_EXTERNO }}
+          token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
+          path: ./externo
+      - name: Checkout IAC
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.OWNER_IAC }}/${{ env.REPO_IAC }}
+          ref: ${{ env.BRANCH_IAC }}
+          token: ${{ env.GHAPP_TOKEN_REPO_V3 }}
+          path: ./iac
+      - run: chmod -R a+x iac/stacks/tableflow/scripts
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+      - uses: ./resources/.github/actions/install-yq
+      - run: echo "$HOME/bin" >> $GITHUB_PATH
+      - name: Validate topics YAML
+        run: ./iac/stacks/tableflow/scripts/validate-topics-yaml.sh "${{ env.TF_VAR_tableflow_dir }}"
+      - name: Resolve Tableflow SA from RBAC YAML
+        shell: bash
+        run: |
+          set -euo pipefail
+          CLUSTER="${{ github.event.inputs.CLUSTER }}"
+          SEC="$(find "./externo/clusters/${CLUSTER}/desa/security" -maxdepth 1 -type f -name 'cc-tableflow-rbac-*.yaml' | head -1)"
+          if [[ -z "${SEC}" ]]; then
+            echo "❌ falta cc-tableflow-rbac-*.yaml en clusters/${CLUSTER}/desa/security"
+            exit 1
+          fi
+          SA="$(yq -r '.tableflow_rbac."service-account" // ""' "${SEC}")"
+          if [[ -z "${SA}" ]]; then
+            echo "❌ service-account vacío en ${SEC}"
+            exit 1
+          fi
+          echo "SERVICE_ACCOUNT=${SA}" >> "$GITHUB_ENV"
+          echo "SA from YAML: ${SA} (file=$(basename "${SEC}"))"
+
+      - name: Extract IDs
+        run: |
+          CLUSTER="${{ github.event.inputs.CLUSTER }}"
+          ENVIRONMENT_ID=$(echo '${{ vars.CC_PROPERTIES }}' | jq -r --arg c "$CLUSTER" '.[$c].environment_id')
+          KAFKA_CLUSTER_ID=$(echo '${{ vars.CC_PROPERTIES }}' | jq -r --arg c "$CLUSTER" '.[$c].cluster_id // .[$c].kafka_cluster_id')
+          if [ -z "$ENVIRONMENT_ID" ] || [ "$ENVIRONMENT_ID" = "null" ]; then echo "❌ environment_id for $CLUSTER"; exit 1; fi
+          if [ -z "$KAFKA_CLUSTER_ID" ] || [ "$KAFKA_CLUSTER_ID" = "null" ]; then echo "❌ kafka_cluster_id for $CLUSTER"; exit 1; fi
+          echo "ENVIRONMENT_ID=$ENVIRONMENT_ID" >> $GITHUB_ENV
+          echo "KAFKA_CLUSTER_ID=$KAFKA_CLUSTER_ID" >> $GITHUB_ENV
+
+      - name: Vault secrets
+        uses: hashicorp/vault-action@v2
+        with:
+          url: ${{ env.VAULT_ADDR }}
+          tlsSkipVerify: true
+          method: approle
+          roleId: ${{ secrets.APP_ROLEID_PEVE_DESA }}
+          secretId: ${{ secrets.APP_ROLESECRET_PEVE_DESA }}
+          secrets: |
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TERRAFORM }} username | CONFLUENT_CLOUD_API_KEY ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TERRAFORM }} password | CONFLUENT_CLOUD_API_SECRET ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TABLEFLOW }} username | TABLEFLOW_API_KEY ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/${{ env.SERVICE_ACCOUNT }}/${{ env.API_KEY_TABLEFLOW }} password | TABLEFLOW_API_SECRET ;
+            peve/kv2/data/${{ env.ENVIRONMENT_HV }}/peve/ccloud/PEVE_GHA_ARM_ACCESS_KEY secret | PEVE_GHA_ARM_ACCESS_KEY ;
+      - name: Generate tf
+        run: |
+          set -euo pipefail
+          ./iac/stacks/tableflow/scripts/gen_tableflow_topics_dinamic.sh \
+            "${{ env.TF_VAR_tableflow_dir }}" \
+            "${{ env.TERRAFORM_WORKDIR }}"
+      - name: Terraform Init
+        working-directory: ${{ env.TERRAFORM_WORKDIR }}
+        env:
+          ARM_ACCESS_KEY: ${{ env.PEVE_GHA_ARM_ACCESS_KEY }}
+        run: |
+          terraform init \
+            -backend-config="storage_account_name=${{ vars.STORAGE_ACCOUNT_NAME }}" \
+            -backend-config="container_name=${{ env.STORAGE_CONTAINER_NAME }}" \
+            -backend-config="key=${{ env.STORAGE_CONTAINER_APP_PATH }}" \
+            -backend-config="resource_group_name=${{ env.RESOURCE_GROUP_NAME }}" \
+            -backend-config="access_key=${{ env.PEVE_GHA_ARM_ACCESS_KEY }}"
+      - name: Terraform Apply
+        working-directory: ${{ env.TERRAFORM_WORKDIR }}
+        run: terraform apply -auto-approve
+        env:
+          TF_VAR_confluent_cloud_api_key: ${{ env.CONFLUENT_CLOUD_API_KEY }}
+          TF_VAR_confluent_cloud_api_secret: ${{ env.CONFLUENT_CLOUD_API_SECRET }}
+          TF_VAR_tableflow_api_key: ${{ env.TABLEFLOW_API_KEY }}
+          TF_VAR_tableflow_api_secret: ${{ env.TABLEFLOW_API_SECRET }}
+          TF_VAR_environment_id: ${{ env.ENVIRONMENT_ID }}
+          TF_VAR_kafka_cluster_id: ${{ env.KAFKA_CLUSTER_ID }}

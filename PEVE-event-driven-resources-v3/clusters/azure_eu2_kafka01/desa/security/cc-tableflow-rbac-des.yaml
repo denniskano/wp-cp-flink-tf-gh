@@ -1,0 +1,9 @@
+# RBAC del SA Tableflow (cluster). El codegen de stacks/tableflow emite
+# CloudClusterAdmin + Assigner(provider-integrations) + DeveloperRead(SR subject=*).
+# API keys: Vault, no este archivo.
+tableflow_rbac:
+  service-account: SA_AZC_DES_PEVE_TABLEFLOW_01
+  roles:
+    - CloudClusterAdmin          # cluster
+    - Assigner                   # provider integrations listados en cc-provider-integration.yaml
+    - DeveloperRead              # Schema Registry (todos los subjects)

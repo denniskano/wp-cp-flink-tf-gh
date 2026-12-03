@@ -1,0 +1,12 @@
+# Enable Tableflow por topic de este CODAPP. Solo BYOS.
+# provider-integration debe existir en clusters/{cluster}/{env}/tableflow/
+# Dual format: table-formats: [ICEBERG, DELTA]
+tableflow_topics:
+  - topic-name: azc-peve-transaction
+    table-formats: [ICEBERG]
+    storage:
+      mode: byos
+      cloud: azure
+      storage-account: stpeu2pevedatalaked01
+      container: tableflow-peve
+      provider-integration: peve-tableflow-byos-des

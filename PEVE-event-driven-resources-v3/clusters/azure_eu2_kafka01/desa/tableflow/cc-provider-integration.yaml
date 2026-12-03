@@ -1,0 +1,5 @@
+# Provider integrations BYOS ya creados en Confluent (display-name).
+# Este stack los referencia por data source; no crea el IAM/Azure AD aquí.
+provider_integrations:
+  - display-name: peve-tableflow-byos-des
+    cloud: azure

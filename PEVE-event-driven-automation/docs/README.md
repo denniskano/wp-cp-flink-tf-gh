@@ -20,9 +20,13 @@ Cada job de v2 hace más o menos lo mismo:
 |---|---|
 | kafka-connect | PEVE-kafka-connect-resources-v1 (`connects/` + `security/`) |
 | connect-plugins | PEVE-kafka-connect-resources-v1 (`{CODAPP}/{env}/smt.yaml`) |
-| flink-compute-pool, flink-statements | PEVE-stream-processing-resources-v2 |
+| flink-compute-pool, flink-connections, flink-statements | PEVE-stream-processing-resources-v2 |
+| tableflow | PEVE-event-driven-resources-v3 (`clusters/` + `{CODAPP}/…/tableflow/`) |
 | eda-core | PEVE-event-driven-resources-v3 |
 
 Los JAR (SMT / UDF) no se versionan aquí. El workflow los baja y pasa la ruta.
 
-Ver [DEVELOPER.md](DEVELOPER.md).
+Connections AI (guía CODAPP, Vault, CI/CD):  
+`PEVE-stream-processing-resources-v2/docs/connections/`.
+
+Ver [DEVELOPER.md](DEVELOPER.md) · [STACKS.md](STACKS.md) · [STATE.md](STATE.md).

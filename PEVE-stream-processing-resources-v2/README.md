@@ -1,51 +1,64 @@
 # PEVE-stream-processing-resources-v2
 
-YAML de **Flink**: compute pools y statements (DDL/DML + RBAC del SA de ejecución).
+YAML de **Flink** para apps CODAPP (4 letras): compute pools, **connections (AI)** y statements (DDL/DML + RBAC del SA de ejecución).
 
-Contenido copiado desde `flink-v2/PEVE-stream-processing-resources-v1` (`PEVE/`, `APPV-PARTNER/`, `PEVE-PARTNER/`).
+No hay Terraform ni workflows aquí: solo lo que el equipo de aplicación versiona y sube.
 
-No hay Terraform ni workflows aquí.
-
-## Cinco repos
+## Repos
 
 | Repo | Rol |
 |---|---|
-| **PEVE-event-driven-automation** | Terraform (`stacks/flink-compute-pool`, `stacks/flink-statements`) |
-| **PEVE-event-driven-resources-v2** | Workflows `deploy-flink-compute-pools.yml` y `deploy-flink-statements.yml` |
+| **PEVE-event-driven-automation** | Terraform (`flink-compute-pool`, `flink-connections`, `flink-statements`) |
+| **PEVE-event-driven-resources-v2** | Workflows `deploy-compute-pools-*`, `deploy-flink-connections-*`, `deploy-flink-statements-*` |
+| **PEVE-stream-processing-resources-v2** (este) | YAML Flink por `{CODAPP}/{env}/…` |
+| **PEVE-event-driven-resources-v3** | Topics, schemas, SA (antes de statements) |
 | **PEVE-kafka-connect-resources-v1** | YAML Connect (otro contrato) |
-| **PEVE-stream-processing-resources-v2** (este) | YAML Flink |
-| **PEVE-event-driven-resources-v3** | Topics, schemas, SA del dominio (aplicar **antes** de statements) |
 
-El workflow clona este repo a `./externo` y genera el HCL con `gen_*_dinamic.sh` (codegen), no con `fileset` en Terraform.
+El workflow clona este repo a `./externo` y genera el HCL con `gen_*_dinamic.sh`.
 
-## Layout
+## Layout (CODAPP)
 
 ```
 {CODAPP}/
-  ccloud-flink/
-    desa|cert|prod/
-      compute-pool/cc-compute-pools.yaml
-      {pipeline}/
-        security/
-        statement/ddl/*.yaml
-        statement/dml/*.yaml
+  desa|cert|prod/
+    compute-pool/cc-compute-pools.yaml
+    connections/cc-flink-connections.yaml    # AI: CREATE MODEL / AI_*
+    {pipeline}/
+      security/
+      statement/ddl/*.yaml
+      statement/dml/*.yaml
 ```
 
-## Contrato
+Algunos partners aún usan `ccloud-flink/{env}/…` para pools; el contrato activo de workflows DESA apunta a `{CODAPP}/{env}/…`.
 
-**Pools:** `compute_pools[].{cloud,region,max_cfu,pool_name}`. Key Terraform = `pool_name`.
+## Contrato rápido
 
-**Statements:** `statement-name`, `flink-compute-pool` (display_name del pool), `service-account`, `api-key`, `statement` (SQL). `stopped` opcional. Key Terraform = `statement-name` (si falta, filename).
+**Pools:** `compute_pools[].{cloud,region,max_cfu,pool_name}`. Key = `pool_name`.
 
-**Security:** mismo shape que Connect (`cluster.cc.rbac`) más `resource_type: compute-pool` (`FlinkDeveloper`).
+**Connections (AI):** un archivo fijo `cc-flink-connections.yaml`. Guía: **[docs/connections/](docs/connections/)** (checklist CODAPP, Vault, deploy, ejemplos).
 
-El workflow baja `api-key`/`service-account` de Vault a `flink_credentials["{SA}/{AK}"]`. No poner secretos en el YAML.
+**Statements:** `statement-name`, `flink-compute-pool`, `service-account`, `api-key`, `statement` (SQL). `stopped` opcional. Key = `statement-name`.
+
+**Security:** shape Connect (`cluster.cc.rbac`) + `resource_type: compute-pool` (`FlinkDeveloper`).
+
+Secretos solo en Vault. No en el YAML.
+
+## Orden de deploy (AI)
+
+1. Pool → 2. **Connections** → 3. Statements con `CREATE MODEL` / `AI_*`.
+
+Connections: solo action **`plan-apply`** (alta/cambio/baja = editar el YAML; no hay `destroy`).
 
 ## Validación
 
-El validador de existencia corre en GHA **antes** de Terraform (`stacks/flink-*/scripts/validate-yaml.sh` del IAC). Aún **no** hay JSON Schema para Flink; el de Connect no aplica aquí.
+GHA corre `stacks/flink-*/scripts/validate-yaml.sh` del IAC **antes** de Terraform. No hay JSON Schema Flink todavía.
 
 ## Operación
 
-- Evolucionar schema del tópico con Flink corriendo (orden `BACKWARD`, carry-over, recuperación si ya está `FAILED`): [docs/SCHEMA-EVOLUTION.md](docs/SCHEMA-EVOLUTION.md).
-- Statement `FAILED`, Resume y DLQ (`error-handling.mode`): [docs/ERROR-HANDLING.md](docs/ERROR-HANDLING.md).
+Índice: [docs/README.md](docs/README.md)
+
+- Connections AI: [docs/connections/](docs/connections/)
+- Flink con IA (cobro y uso): [docs/flink-ia.md](docs/flink-ia.md)
+- Streaming Agents (ejemplo, fuera del path de deploy): [docs/streaming-agents/](docs/streaming-agents/)
+- Evolución de schema: [docs/SCHEMA-EVOLUTION.md](docs/SCHEMA-EVOLUTION.md)
+- `FAILED` / Resume / DLQ: [docs/ERROR-HANDLING.md](docs/ERROR-HANDLING.md)

@@ -24,7 +24,7 @@ Flink y eda-core no siguen del todo ese esquema: el HCL lo escriben los `gen_*` 
 ## Si ya está aplicado
 
 - Variable nueva: módulo + stack + `TF_VAR_*` en el workflow.
-- No cambies la key del `for_each` de un resource que ya existe (en Connect es el filename sin `.yaml`). Eso es destroy+create.
+- No cambies la key del `for_each` de un resource que ya existe (en Connect es el filename sin `.yaml`; en connections es `connection-name`). Eso recrea el recurso.
 - Si mueves el address (`confluent_connector.connectors` → `module.connectors....`) hace falta `moved` o `state mv`. Si no, el primer apply recrea en Confluent.
 - Guard de Connect: `for_each` vacío destruye los conectores del use-case. El workflow pone `allow_empty_connectors=true` solo cuando `connects/` no tiene YAML (borrado a propósito). Si hay YAML, el guard sigue bloqueando un apply vacío.
 - RBAC: un `resource_type` inventado tiene que fallar.
@@ -38,6 +38,9 @@ Antes del plan, el job (y `scripts/local/tf.sh`) corre:
 
 ```
 stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh   → cp_flink.tf
+stacks/flink-connections/scripts/gen_conn_flink_dinamic.sh → conn_flink.tf + data_cp + data_sa
+stacks/tableflow/scripts/gen_tableflow_cluster_dinamic.sh → catalog + provider data + RBAC SA
+stacks/tableflow/scripts/gen_tableflow_topics_dinamic.sh  → tableflow_topics.tf (BYOS only)
 stacks/flink-statements/scripts/gen_rbac_flink_dinamic.sh   → rbac_flink.tf + data_sa_flink.tf
 stacks/flink-statements/scripts/gen_stmt_flink_dinamic.sh   → stmt_flink.tf + data_cp_flink.tf
                                                            # un apply: DDL + DML. rest solo Private Link
@@ -56,7 +59,18 @@ terraform_task.sh          # -chdir=./automation; el .tf generado sigue yendo ah
 
 El action `eda-core-task` copia el stack a `./automation`. Los generate escriben el `.tf` en `./automation`; los tpl salen de `templates/`.
 
-SA del use-case: eda-core. Custom SMT: `{CODAPP}/{env}/smt.yaml` → `deploy-connect-plugins` (antes que `kafka-connect`). El JAR lo baja el workflow; no se versiona acá. Statements no suben UDF ni crean connections.
+SA del use-case: eda-core. Custom SMT: `{CODAPP}/{env}/smt.yaml` → `deploy-connect-plugins` (antes que `kafka-connect`). El JAR lo baja el workflow; no se versiona acá.
+
+Connections Flink (AI): `{CODAPP}/{env}/connections/cc-flink-connections.yaml` → `deploy-flink-connections-*` **antes** de statements que usen `CREATE MODEL` / `AI_*`. Solo `plan-apply` (baja = quitar ítem o `connections: []`). Vault (path completo):
+
+```text
+{mount}/kv2/data/{env_hv}/peve/ccloud/flink-connections/{provider-secret}  # field secret
+# desa→dev/peve · cert→cert/cos · prod→prod/cos
+```
+
+Doc apps: `PEVE-stream-processing-resources-v2/docs/connections/` (checklist, CI/CD, rama `automation-v3-flink-stream-processing`, YAML desde `master`).
+
+Tableflow (BYOS): cluster YAML en `PEVE-event-driven-resources-v3/clusters/{cluster}/…`; enables en `{CODAPP}/{env}/tableflow/`. Doc: `PEVE-event-driven-resources-v3/docs/tableflow/`. SA + Tableflow API key en Vault; catálogo ≠ por CODAPP.
 
 Si llenas un stack vacío, copia `ccloud-connectors` + `kafka-connect`, actualiza STACKS.md / STATE.md (key **nueva**) y avisa: hace falta otro workflow con otro `-chdir` y otra key.
 
@@ -87,7 +101,24 @@ export ENV_FOLDER=desa
 make plan-connect
 ```
 
-`tf.sh` no inyecta cluster id, API keys ni backend. Sin eso no es el plan de GHA. Completa `TF_VAR_*` o corre el workflow en DES con `IAC_REF` = tu rama.
+Connections (local; no es el plan de GHA completo — faltan backend/Azure):
+
+```bash
+export EXTERNO=/ruta/PEVE-stream-processing-resources-v2
+export CODAPP=PEVE
+export ENV_FOLDER=desa
+export ORGANIZATION_ID=...
+export ENVIRONMENT_ID=env-...
+export TF_VAR_flink_private_rest_endpoint=https://flink....confluent.cloud
+export TF_VAR_flink_api_key=...
+export TF_VAR_flink_api_secret=...
+export TF_VAR_flink_principal_display_name=SA_AZC_DES_PEVE_FLK_01
+# mapa connection-name → api_key (mismo contenido que armaría Vault en GHA)
+export TF_VAR_connection_secrets='{"azureopenai-embed-des":"***"}'
+make plan-flink-conns
+```
+
+`tf.sh` no inyecta cluster id, API keys ni backend. Sin eso no es el plan de GHA. Completa `TF_VAR_*` o corre el workflow en DES con `iac_ref` = tu rama.
 
 Lee el plan. `replace` en `confluent_connector` recrea el conector (se pierden offsets). `-/+` en role binding corta ACL a mitad de apply. Guard o variable con default → 0 destroy / 0 replace. Si vacías el YAML, el guard tiene que fallar.
 

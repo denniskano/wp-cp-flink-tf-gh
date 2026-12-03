@@ -10,11 +10,11 @@ Cada carpeta en `stacks/` es una raíz Terraform (backend Azure). No se aplican 
 | eda-core | `generate_topic` / `schema_registry` / `rbac` + `terraform_task.sh` | CODAPP + env | event-driven-resources-v3 | peve-resources-desa |
 | connect-plugins | módulo `ccloud-connect-smt` | CODAPP + env | kafka-connect-resources-v1 (`smt.yaml`) | deploy-connect-plugins |
 | flink-artifacts | pendiente | CODAPP | — (JAR) | — |
-| flink-connections | pendiente | CODAPP / env | — | — |
-| tableflow | pendiente | use-case | v3 | — |
+| flink-connections | `gen_conn_flink_dinamic.sh` | CODAPP + env | stream-processing-resources-v2 (`connections/`) | deploy-flink-connections-{desa,cert,prod}-2-0 |
+| tableflow | `gen_tableflow_{cluster,topics}_dinamic.sh` (solo BYOS) | cluster + CODAPP | event-driven-resources-v3 (`clusters/` + `{CODAPP}/…/tableflow/`) | deploy-tableflow-{cluster,topics}-{desa,cert,prod}-2-0 |
 | ksql | pendiente | use-case | v3 | — |
 
-Si hay dependencias: primero eda-core (topic, schema, SA), después pools / artifacts / connections / SMT, después Connect o statements.
+Si hay dependencias: primero eda-core (topic, schema, SA), después pools / **connections** / artifacts / SMT / **tableflow cluster** (catalog+BYOS+RBAC SA), después Connect, statements (AI) o **tableflow topics** (enable por CODAPP).
 
 Los SA y API keys del use-case salen de eda-core, no de un stack aparte.
 

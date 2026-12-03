@@ -1,0 +1,6 @@
+tableflow_rbac:
+  service-account: SA_AZC_PRO_PEVE_TABLEFLOW_01
+  roles:
+    - CloudClusterAdmin
+    - Assigner
+    - DeveloperRead

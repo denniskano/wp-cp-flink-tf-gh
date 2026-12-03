@@ -1,0 +1,13 @@
+# Sync externo opcional. Cluster Azure: preferir unity (o []).
+# aws_glue solo con provider-integration cloud: aws (no este PI azure).
+# gravitino: no vía confluent_catalog_integration — ver docs/tableflow/
+catalog_integrations: []
+# - display-name: unity-peve-des
+#   type: unity
+#   workspace-endpoint: "https://adb-xxxx.azuredatabricks.net"
+#   catalog-name: main
+# - display-name: snowflake-oc-peve-des
+#   type: snowflake_open_catalog
+#   endpoint: "https://xxxx.snowflakecomputing.com"
+#   warehouse: my_catalog
+#   allowed-scope: "session:role:R1"

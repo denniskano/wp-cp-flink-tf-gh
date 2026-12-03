@@ -3,7 +3,7 @@
 # Flink: corre codegen (gen_*_dinamic.sh) antes de terraform.
 set -euo pipefail
 
-STACK="${1:?stack (kafka-connect|connect-plugins|flink-compute-pool|flink-statements|...)}"
+STACK="${1:?stack (kafka-connect|…|flink-connections|tableflow-topics|tableflow-cluster|flink-statements|...)}"
 ACTION="${2:-plan}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CHDIR="${ROOT}/stacks/${STACK}"
@@ -36,6 +36,53 @@ case "${STACK}" in
     "${ROOT}/stacks/flink-compute-pool/scripts/gen_cp_flink_dinamic.sh" \
       "${ENVIRONMENT_ID}" \
       "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/compute-pool" \
+      "${CHDIR}"
+    ;;
+  flink-connections)
+    ORGANIZATION_ID="${ORGANIZATION_ID:?ORGANIZATION_ID}"
+    ENVIRONMENT_ID="${ENVIRONMENT_ID:?ENVIRONMENT_ID}"
+    : "${TF_VAR_flink_private_rest_endpoint:?TF_VAR_flink_private_rest_endpoint}"
+    : "${TF_VAR_flink_api_key:?TF_VAR_flink_api_key}"
+    : "${TF_VAR_flink_api_secret:?TF_VAR_flink_api_secret}"
+    : "${TF_VAR_flink_principal_display_name:?TF_VAR_flink_principal_display_name}"
+    : "${TF_VAR_connection_secrets:?TF_VAR_connection_secrets (JSON map)}"
+    export TF_VAR_organization_id="${ORGANIZATION_ID}"
+    export TF_VAR_environment_id="${ENVIRONMENT_ID}"
+    "${ROOT}/stacks/flink-connections/scripts/validate-yaml.sh" \
+      "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/connections"
+    "${ROOT}/stacks/flink-connections/scripts/gen_conn_flink_dinamic.sh" \
+      "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/connections" \
+      "${CHDIR}"
+    ;;
+  tableflow-topics)
+    : "${TF_VAR_tableflow_api_key:?TF_VAR_tableflow_api_key}"
+    : "${TF_VAR_tableflow_api_secret:?TF_VAR_tableflow_api_secret}"
+    ENVIRONMENT_ID="${ENVIRONMENT_ID:?ENVIRONMENT_ID}"
+    KAFKA_CLUSTER_ID="${KAFKA_CLUSTER_ID:?KAFKA_CLUSTER_ID}"
+    export TF_VAR_environment_id="${ENVIRONMENT_ID}"
+    export TF_VAR_kafka_cluster_id="${KAFKA_CLUSTER_ID}"
+    CHDIR="${ROOT}/stacks/tableflow"
+    "${ROOT}/stacks/tableflow/scripts/validate-topics-yaml.sh" \
+      "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/tableflow"
+    "${ROOT}/stacks/tableflow/scripts/gen_tableflow_topics_dinamic.sh" \
+      "${EXTERNO}/${CODAPP}/${ENV_FOLDER}/tableflow" \
+      "${CHDIR}"
+    ;;
+  tableflow-cluster)
+    : "${TF_VAR_tableflow_api_key:?TF_VAR_tableflow_api_key}"
+    : "${TF_VAR_tableflow_api_secret:?TF_VAR_tableflow_api_secret}"
+    : "${TF_VAR_tableflow_sa_display_name:?TF_VAR_tableflow_sa_display_name}"
+    : "${TF_VAR_schema_registry_id:?TF_VAR_schema_registry_id}"
+    ENVIRONMENT_ID="${ENVIRONMENT_ID:?ENVIRONMENT_ID}"
+    KAFKA_CLUSTER_ID="${KAFKA_CLUSTER_ID:?KAFKA_CLUSTER_ID}"
+    CLUSTER_NAME="${CLUSTER_NAME:?CLUSTER_NAME (azure_eu2_kafka01)}"
+    export TF_VAR_environment_id="${ENVIRONMENT_ID}"
+    export TF_VAR_kafka_cluster_id="${KAFKA_CLUSTER_ID}"
+    CHDIR="${ROOT}/stacks/tableflow"
+    "${ROOT}/stacks/tableflow/scripts/validate-cluster-yaml.sh" \
+      "${EXTERNO}/clusters/${CLUSTER_NAME}/${ENV_FOLDER}/tableflow"
+    "${ROOT}/stacks/tableflow/scripts/gen_tableflow_cluster_dinamic.sh" \
+      "${EXTERNO}/clusters/${CLUSTER_NAME}/${ENV_FOLDER}/tableflow" \
       "${CHDIR}"
     ;;
   flink-statements)
