@@ -10,10 +10,11 @@ Materializa topics Kafka como Iceberg/Delta en **storage del banco** y publica m
 | [contrato.md](contrato.md) | Layout cluster vs CODAPP, YAML |
 | [vault-y-rbac.md](vault-y-rbac.md) | SA, API key, roles |
 | [catalogos.md](catalogos.md) | Glue, Unity, Snowflake OC, Gravitino |
-| [costos.md](costos.md) | Factura Confluent + ADLS; límites de la calculadora |
+| [costos.md](costos.md) | Qué cobra Confluent y qué queda fuera; uso de la calculadora |
 | [limitaciones.md](limitaciones.md) | Región, DR, esquema, baja del lake |
 | [mejoras-pendientes.md](mejoras-pendientes.md) | Peer review: SA desde YAML RBAC; secrets de catálogo |
-| [Calculadora de Tableflow (Excel)](Tableflow-cost-calculator.xlsx) | Primer mes y mes estable. Selección de perfil, formato y modo; solo cargos Tableflow, sin almacenamiento |
+| [Calculadora de Tableflow (Excel)](Tableflow-cost-calculator.xlsx) | Estimación para negociación: se llenan destino, meses y los topics, y se ve el costo del primer mes, de cada mes siguiente y del periodo. Tarifas de la tabla 9 del contrato (vigente 2026-07-24 a 2029-07-23), en una hoja protegida |
+| [Calculadora de Tableflow (HTML)](tableflow-calculator.html) | Mismo modelo que el Excel, en el navegador. Abrir el archivo; sin dependencias |
 
 ## Reglas fijas
 
