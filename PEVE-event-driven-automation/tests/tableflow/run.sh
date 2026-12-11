@@ -15,6 +15,10 @@ trap 'rm -rf "${OUT}"' EXIT
 ok() { echo "OK  $*"; }
 fail() { echo "FAIL $*"; exit 1; }
 
+if ! yq --version 2>/dev/null | grep -q 'mikefarah'; then
+  fail "falta yq de mikefarah v4 (https://github.com/mikefarah/yq). macOS: brew install yq · Windows: winget install --id MikeFarah.yq"
+fi
+
 TOPICS="${HERE}/fixtures/PEVE/desa/tableflow"
 CLUSTER="${HERE}/fixtures/clusters/azure_eu2_kafka01/desa/tableflow"
 SEC_FIXTURE="${HERE}/fixtures/clusters/azure_eu2_kafka01/desa/security/cc-tableflow-rbac-des.yaml"
