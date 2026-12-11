@@ -16,7 +16,7 @@ ok() { echo "OK  $*"; }
 fail() { echo "FAIL $*"; exit 1; }
 
 if ! yq --version 2>/dev/null | grep -q 'mikefarah'; then
-  fail "falta yq de mikefarah v4 (https://github.com/mikefarah/yq). macOS: brew install yq · Windows: winget install --id MikeFarah.yq"
+  fail "falta yq de mikefarah v4 (https://github.com/mikefarah/yq). Ver tests/README.md"
 fi
 
 TOPICS="${HERE}/fixtures/PEVE/desa/tableflow"

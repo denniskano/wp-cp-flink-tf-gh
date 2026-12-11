@@ -12,6 +12,10 @@ trap 'rm -rf "${OUT}"' EXIT
 ok() { echo "OK  $*"; }
 fail() { echo "FAIL $*"; exit 1; }
 
+if ! yq --version 2>/dev/null | grep -q 'mikefarah'; then
+  fail "falta yq de mikefarah v4 (https://github.com/mikefarah/yq). Ver tests/README.md"
+fi
+
 CONNS="${HERE}/fixtures/PEVE/desa/connections"
 
 echo "== fixtures: debe pasar =="
