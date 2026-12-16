@@ -2,8 +2,9 @@
 
 | Type YAML | Destino | Notas |
 |---|---|---|
-| `aws_glue` | AWS Glue Data Catalog | Solo con `provider-integration` **cloud: aws** (cluster AWS). No usar con PI Azure. |
+| `aws_glue` | AWS Glue Data Catalog | Iceberg. Solo con `provider-integration` **cloud: aws** (cluster AWS). |
 | `unity` | Databricks Unity (Delta) | Preferido en Azure; client_id/secret en Vault |
+| `biglake` | Google Cloud Lakehouse runtime catalog (antes BigLake metastore) | Iceberg. Solo con `provider-integration` **cloud: gcp** y el topic en un bucket GCS. BigQuery consulta desde ahí. No usa client_id/secret: la identidad es el provider integration. |
 | `snowflake_open_catalog` | Snowflake Open Catalog / Polaris managed | Preferir Horizon (federación REST) en cuentas nuevas |
 | `gravitino` | Apache Gravitino | **No** en `confluent_catalog_integration`; federar al REST Catalog de Tableflow o al lake fuera de este sync |
 
@@ -12,6 +13,26 @@ También existe el **Iceberg REST Catalog** incluido en Tableflow (sin YAML de s
 Integraciones = cluster. Al activar un topic, se publica a los catálogos del cluster compatibles con el formato (ICEBERG/DELTA). Solo topics BYOS se sincronizan a un catálogo externo; Confluent Managed Storage no publica ahí (y este diseño no lo usa).
 
 `display-name` de catálogo/provider: solo `[A-Za-z0-9._-]` (path Vault / resource TF).
+
+## Google: Lakehouse runtime catalog
+
+En un cluster de Confluent en Google Cloud, `type: biglake` publica las tablas **Iceberg** al Lakehouse runtime catalog. BigQuery lee esa metadata y los archivos del bucket. El catálogo ya existe en el proyecto GCP; Tableflow crea el namespace (por defecto el id del cluster, o `custom-namespace`) y una tabla por topic.
+
+```yaml
+provider_integrations:
+  - display-name: peve-tableflow-byos-gcp-des
+    cloud: gcp
+
+catalog_integrations:
+  - display-name: lakehouse-peve-des
+    type: biglake
+    provider-integration: peve-tableflow-byos-gcp-des
+    gcp-project-id: mi-proyecto-gcp
+    catalog-name: tableflow_peve
+    custom-namespace: peve          # opcional
+```
+
+El topic correspondiente lleva `storage.cloud: gcp` y `bucket`. Hace falta provider `confluent` `>= 2.87`. Los clusters Azure de PEVE no usan este tipo: ahí el catálogo es `unity`.
 
 ## Ejemplo: qué llega a Unity Catalog
 

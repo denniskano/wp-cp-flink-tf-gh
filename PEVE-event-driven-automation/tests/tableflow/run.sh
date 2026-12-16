@@ -123,6 +123,21 @@ if "${V_CLUSTER}" "${BAD3_ROOT}/tableflow"; then rm -rf "${BAD3_ROOT}"; fail "gl
 rm -rf "${BAD3_ROOT}"
 ok "glue requiere PI aws"
 
+echo "== biglake + PI azure rechazado =="
+BAD6_ROOT="$(mktemp -d)"
+mk_cluster_case "${BAD6_ROOT}"
+cat > "${BAD6_ROOT}/tableflow/cc-catalog.yaml" <<'EOF'
+catalog_integrations:
+  - display-name: lakehouse-bad
+    type: biglake
+    provider-integration: peve-tableflow-byos-des
+    gcp-project-id: mi-proyecto-gcp
+    catalog-name: tableflow_peve
+EOF
+if "${V_CLUSTER}" "${BAD6_ROOT}/tableflow"; then rm -rf "${BAD6_ROOT}"; fail "biglake+azure debió fallar"; fi
+rm -rf "${BAD6_ROOT}"
+ok "biglake requiere PI gcp"
+
 echo "== display-name charset =="
 BAD4_ROOT="$(mktemp -d)"
 mk_cluster_case "${BAD4_ROOT}"
@@ -174,6 +189,49 @@ else
   grep -q 'provider-integration=data\.' "${OUT2}/rbac_tableflow.tf" && fail "Assigner CRN literal (sin \${})"
   rm -rf "${OUT2}"
   ok "gen cluster"
+
+  echo "== codegen gcp / biglake =="
+  GCP_ROOT="$(mktemp -d)"
+  mkdir -p "${GCP_ROOT}/tableflow" "${GCP_ROOT}/security" "${GCP_ROOT}/topics"
+  cp "${SEC_FIXTURE}" "${GCP_ROOT}/security/"
+  cat > "${GCP_ROOT}/tableflow/cc-provider-integration.yaml" <<'EOF'
+provider_integrations:
+  - display-name: peve-tableflow-byos-gcp-des
+    cloud: gcp
+EOF
+  cat > "${GCP_ROOT}/tableflow/cc-catalog.yaml" <<'EOF'
+catalog_integrations:
+  - display-name: lakehouse-peve-des
+    type: biglake
+    provider-integration: peve-tableflow-byos-gcp-des
+    gcp-project-id: mi-proyecto-gcp
+    catalog-name: tableflow_peve
+    custom-namespace: peve
+EOF
+  cat > "${GCP_ROOT}/topics/cc-tableflow.yaml" <<'EOF'
+tableflow_topics:
+  - topic-name: azc-peve-transaction
+    table-formats: [ICEBERG]
+    storage:
+      mode: byos
+      cloud: gcp
+      bucket: tableflow-peve-des
+      provider-integration: peve-tableflow-byos-gcp-des
+EOF
+  "${V_CLUSTER}" "${GCP_ROOT}/tableflow" || fail "cluster gcp validate"
+  "${V_TOPICS}" "${GCP_ROOT}/topics" || fail "topics gcp validate"
+  OUT3="$(mktemp -d)"
+  "${G_CLUSTER}" "${GCP_ROOT}/tableflow" "${OUT3}" || fail "gen cluster gcp"
+  grep -q 'biglake_metastore' "${OUT3}/catalog_integrations.tf" || fail "biglake ausente"
+  grep -q 'mi-proyecto-gcp' "${OUT3}/catalog_integrations.tf" || fail "gcp project ausente"
+  grep -q 'custom_namespace' "${OUT3}/catalog_integrations.tf" || fail "namespace ausente"
+  grep -q 'confluent_provider_integration_setup' "${OUT3}/data_provider_integration.tf" || fail "gcp debe usar setup DS"
+  OUT4="$(mktemp -d)"
+  "${G_TOPICS}" "${GCP_ROOT}/topics" "${OUT4}" || fail "gen topics gcp"
+  grep -q 'google_cloud_storage' "${OUT4}/tableflow_topics.tf" || fail "gcs ausente"
+  grep -q 'tableflow-peve-des' "${OUT4}/tableflow_topics.tf" || fail "bucket gcs ausente"
+  rm -rf "${GCP_ROOT}" "${OUT3}" "${OUT4}"
+  ok "gen gcp / biglake"
 fi
 
 echo "== catalog secrets (unity → vault paths) =="

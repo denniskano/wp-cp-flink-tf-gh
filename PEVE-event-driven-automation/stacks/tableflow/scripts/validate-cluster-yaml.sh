@@ -8,7 +8,8 @@ DIR="${1:?cluster_tableflow_dir}"
 PI_FILE="${DIR}/cc-provider-integration.yaml"
 CAT_FILE="${DIR}/cc-catalog.yaml"
 SEC_DIR="$(cd "${DIR}/.." && pwd)/security"
-ALLOWED_CAT='^(aws_glue|unity|snowflake_open_catalog)$'
+ALLOWED_CAT='^(aws_glue|unity|snowflake_open_catalog|biglake)$'
+GCP_PROJECT_RE='^[a-z][a-z0-9-]{4,28}[a-z0-9]$'
 # display-name → Vault path + TF resource; sin espacios ni /
 NAME_RE='^[A-Za-z0-9][A-Za-z0-9._-]*$'
 HTTPS_RE='^https://[A-Za-z0-9._/-]+$'
@@ -102,8 +103,8 @@ while [[ "${i}" -lt "${n_pi}" ]]; do
   else
     seen_pi_safe="${seen_pi_safe}${s}"$'\n'
   fi
-  if [[ "${cloud}" != "azure" && "${cloud}" != "aws" ]]; then
-    echo "❌ provider[$i]: cloud=${cloud} (azure|aws)"; errors=$((errors + 1))
+  if [[ "${cloud}" != "azure" && "${cloud}" != "aws" && "${cloud}" != "gcp" ]]; then
+    echo "❌ provider[$i]: cloud=${cloud} (azure|aws|gcp)"; errors=$((errors + 1))
   fi
   # map name→cloud via parallel arrays (bash 3.2)
   PI_CLOUD_BY_NAME+=("${dn}=${cloud}")
@@ -149,7 +150,7 @@ while [[ "${i}" -lt "${n_cat}" ]]; do
     echo "❌ catalog[$i]: type=gravitino no soportado por confluent_catalog_integration (usar federación fuera de Tableflow sync)"
     errors=$((errors + 1))
   elif [[ ! "${ctype}" =~ ${ALLOWED_CAT} ]]; then
-    echo "❌ catalog[$i]: type=${ctype} (aws_glue|unity|snowflake_open_catalog)"
+    echo "❌ catalog[$i]: type=${ctype} (aws_glue|unity|snowflake_open_catalog|biglake)"
     errors=$((errors + 1))
   else
     if echo "${seen_type}" | grep -qxF "${ctype}"; then
@@ -184,6 +185,32 @@ while [[ "${i}" -lt "${n_cat}" ]]; do
       hcl_safe "${we}" "catalog[$i] workspace-endpoint" || errors=$((errors + 1))
       [[ "${cn}" =~ ${NAME_RE} ]] || { echo "❌ catalog[$i]: catalog-name charset inválido"; errors=$((errors + 1)); }
       hcl_safe "${cn}" "catalog[$i] catalog-name" || errors=$((errors + 1))
+    fi
+  fi
+  if [[ "${ctype}" == "biglake" ]]; then
+    pi="$(yq -r ".catalog_integrations[$i].\"provider-integration\" // \"\"" "${CAT_FILE}")"
+    proj="$(yq -r ".catalog_integrations[$i].\"gcp-project-id\" // \"\"" "${CAT_FILE}")"
+    cn="$(yq -r ".catalog_integrations[$i].\"catalog-name\" // \"\"" "${CAT_FILE}")"
+    ns="$(yq -r ".catalog_integrations[$i].\"custom-namespace\" // \"\"" "${CAT_FILE}")"
+    if [[ -z "${pi}" || -z "${proj}" || -z "${cn}" ]]; then
+      echo "❌ catalog[$i]: biglake requiere provider-integration, gcp-project-id y catalog-name"; errors=$((errors + 1))
+    else
+      pc="$(pi_cloud "${pi}")"
+      if [[ -z "${pc}" ]]; then
+        echo "❌ catalog[$i]: provider-integration '${pi}' no está en cc-provider-integration.yaml"
+        errors=$((errors + 1))
+      elif [[ "${pc}" != "gcp" ]]; then
+        echo "❌ catalog[$i]: biglake requiere PI cloud: gcp (got cloud=${pc} name=${pi})"
+        errors=$((errors + 1))
+      fi
+      [[ "${proj}" =~ ${GCP_PROJECT_RE} ]] || { echo "❌ catalog[$i]: gcp-project-id='${proj}' inválido"; errors=$((errors + 1)); }
+      hcl_safe "${proj}" "catalog[$i] gcp-project-id" || errors=$((errors + 1))
+      [[ "${cn}" =~ ${NAME_RE} ]] || { echo "❌ catalog[$i]: catalog-name charset inválido"; errors=$((errors + 1)); }
+      hcl_safe "${cn}" "catalog[$i] catalog-name" || errors=$((errors + 1))
+      if [[ -n "${ns}" ]]; then
+        [[ "${ns}" =~ ${NAME_RE} ]] || { echo "❌ catalog[$i]: custom-namespace charset inválido"; errors=$((errors + 1)); }
+        hcl_safe "${ns}" "catalog[$i] custom-namespace" || errors=$((errors + 1))
+      fi
     fi
   fi
   if [[ "${ctype}" == "snowflake_open_catalog" ]]; then

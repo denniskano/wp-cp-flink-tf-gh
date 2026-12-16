@@ -99,6 +99,30 @@ while [[ "${i}" -lt "${n}" ]]; do
       envsubst '$DISPLAY_NAME$SAFE_NAME$WORKSPACE_ENDPOINT$CATALOG_NAME' \
         < "${TEMPLATES_DIR}/catalog_unity.tf.tpl" >> "${OUT}/catalog_integrations.tf"
       ;;
+    biglake)
+      pi="$(yq -r ".catalog_integrations[$i].\"provider-integration\"" "${CAT_YAML}")"
+      PI_SAFE="$(safe "${pi}")"
+      pi_cloud="$(yq -r ".provider_integrations[] | select(.\"display-name\" == \"${pi}\") | .cloud // \"gcp\"" "${PI_YAML}" | head -1)"
+      [[ -z "${pi_cloud}" || "${pi_cloud}" == "null" ]] && pi_cloud="gcp"
+      if ! grep -q "\"pi_${PI_SAFE}\"" "${OUT}/data_provider_integration.tf" 2>/dev/null; then
+        emit_pi_data "${pi}" "${pi_cloud}"
+        SAFE_NAME="${PI_SAFE}" PI_DATA_REF="$(pi_data_ref "${pi_cloud}" "${PI_SAFE}")" \
+          envsubst '$SAFE_NAME$PI_DATA_REF' < "${TEMPLATES_DIR}/rbac_assigner_pi.tf.tpl" \
+          >> "${OUT}/rbac_tableflow.tf"
+      fi
+      export PI_SAFE PI_DATA_REF GCP_PROJECT_ID CATALOG_NAME CUSTOM_NAMESPACE_LINE
+      PI_DATA_REF="$(pi_data_ref "${pi_cloud}" "${PI_SAFE}")"
+      GCP_PROJECT_ID="$(yq -r ".catalog_integrations[$i].\"gcp-project-id\"" "${CAT_YAML}")"
+      CATALOG_NAME="$(yq -r ".catalog_integrations[$i].\"catalog-name\"" "${CAT_YAML}")"
+      ns="$(yq -r ".catalog_integrations[$i].\"custom-namespace\" // \"\"" "${CAT_YAML}")"
+      CUSTOM_NAMESPACE_LINE=""
+      if [[ -n "${ns}" && "${ns}" != "null" ]]; then
+        CUSTOM_NAMESPACE_LINE="    custom_namespace        = \"${ns}\""
+      fi
+      DISPLAY_NAME="${dn}" SAFE_NAME="$(safe "${dn}")" \
+        envsubst '$DISPLAY_NAME$SAFE_NAME$PI_SAFE$PI_DATA_REF$GCP_PROJECT_ID$CATALOG_NAME$CUSTOM_NAMESPACE_LINE' \
+        < "${TEMPLATES_DIR}/catalog_biglake.tf.tpl" >> "${OUT}/catalog_integrations.tf"
+      ;;
     snowflake_open_catalog)
       export ENDPOINT WAREHOUSE ALLOWED_SCOPE
       ENDPOINT="$(yq -r ".catalog_integrations[$i].endpoint" "${CAT_YAML}")"

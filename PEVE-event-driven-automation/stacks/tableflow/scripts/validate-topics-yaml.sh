@@ -6,7 +6,8 @@ set -euo pipefail
 DIR="${1:?tableflow_dir}"
 VARS_FILE="${DIR}/cc-tableflow.yaml"
 ALLOWED_FMT='^(ICEBERG|DELTA)$'
-ALLOWED_CLOUD='^(azure|aws)$'
+ALLOWED_CLOUD='^(azure|aws|gcp)$'
+GCS_BUCKET_RE='^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$'
 NAME_RE='^[A-Za-z0-9][A-Za-z0-9._-]*$'
 TOPIC_RE='^[A-Za-z0-9][A-Za-z0-9._-]*$'
 AZ_SA_RE='^[a-z0-9]{3,24}$'
@@ -91,7 +92,7 @@ while [[ "${i}" -lt "${n}" ]]; do
     echo "❌ [$i]: storage.mode=${mode:-∅} — solo byos"; errors=$((errors + 1))
   fi
   if [[ ! "${cloud}" =~ ${ALLOWED_CLOUD} ]]; then
-    echo "❌ [$i]: storage.cloud=${cloud} (azure|aws)"; errors=$((errors + 1))
+    echo "❌ [$i]: storage.cloud=${cloud} (azure|aws|gcp)"; errors=$((errors + 1))
   fi
   if [[ -z "${pi}" ]]; then
     echo "❌ [$i]: provider-integration vacío"; errors=$((errors + 1))
@@ -129,12 +130,14 @@ while [[ "${i}" -lt "${n}" ]]; do
     else
       hcl_safe "${cn}" "[$i] container" || errors=$((errors + 1))
     fi
-  else
+  elif [[ "${cloud}" == "aws" || "${cloud}" == "gcp" ]]; then
     bn="$(yq -r ".tableflow_topics[$i].storage.bucket // \"\"" "${VARS_FILE}")"
+    bucket_re="${AWS_BUCKET_RE}"
+    [[ "${cloud}" == "gcp" ]] && bucket_re="${GCS_BUCKET_RE}"
     if [[ -z "${bn}" ]]; then
       echo "❌ [$i]: bucket vacío"; errors=$((errors + 1))
-    elif [[ ! "${bn}" =~ ${AWS_BUCKET_RE} ]]; then
-      echo "❌ [$i]: bucket='${bn}' inválido (${AWS_BUCKET_RE})"; errors=$((errors + 1))
+    elif [[ ! "${bn}" =~ ${bucket_re} ]]; then
+      echo "❌ [$i]: bucket='${bn}' inválido (${bucket_re})"; errors=$((errors + 1))
     else
       hcl_safe "${bn}" "[$i] bucket" || errors=$((errors + 1))
     fi

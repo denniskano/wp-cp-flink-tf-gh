@@ -72,6 +72,11 @@ while [[ "${i}" -lt "${n}" ]]; do
     BUCKET_NAME="$(yq -r ".tableflow_topics[$i].storage.bucket" "${YAML}")"
     envsubst '$TOPIC_NAME$SAFE_NAME$PI_SAFE$PI_DATA_REF$TABLE_FORMATS_HCL$BUCKET_NAME' \
       < "${TEMPLATES_DIR}/tableflow_topic_aws.tf.tpl" >> "${OUT}/tableflow_topics.tf"
+  elif [[ "${cloud}" == "gcp" ]]; then
+    export BUCKET_NAME
+    BUCKET_NAME="$(yq -r ".tableflow_topics[$i].storage.bucket" "${YAML}")"
+    envsubst '$TOPIC_NAME$SAFE_NAME$PI_SAFE$PI_DATA_REF$TABLE_FORMATS_HCL$BUCKET_NAME' \
+      < "${TEMPLATES_DIR}/tableflow_topic_gcp.tf.tpl" >> "${OUT}/tableflow_topics.tf"
   else
     export STORAGE_ACCOUNT CONTAINER_NAME
     STORAGE_ACCOUNT="$(yq -r ".tableflow_topics[$i].storage.\"storage-account\"" "${YAML}")"

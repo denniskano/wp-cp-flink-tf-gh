@@ -27,5 +27,6 @@ Baja: editar YAML (`tableflow_topics: []` o quitar catalog) + plan-apply (sin wo
 
 ## Catálogos
 
-`aws_glue` · `unity` · `snowflake_open_catalog` — máx. 1 por type/cluster.  
+`aws_glue` · `unity` · `snowflake_open_catalog` · `biglake` (Lakehouse runtime catalog de Google, Iceberg, PI `cloud: gcp`) — máx. 1 por type/cluster.  
+Topics: `storage.cloud` `azure` | `aws` | `gcp` (`bucket` en AWS y GCS). Provider `confluent` `>= 2.87` por `biglake_metastore` y `google_cloud_storage`.  
 `gravitino`: no en Terraform Tableflow sync; federación aparte.

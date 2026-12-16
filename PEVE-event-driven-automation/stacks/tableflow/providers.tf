@@ -4,8 +4,8 @@ terraform {
   required_providers {
     confluent = {
       source  = "confluentinc/confluent"
-      # azure ADLS Gen2 ≥2.54; unity ≥2.64
-      version = ">= 2.64.0"
+      # azure ADLS Gen2 ≥2.54; unity ≥2.64; biglake_metastore y GCS ≥2.87
+      version = ">= 2.87.0"
     }
   }
 

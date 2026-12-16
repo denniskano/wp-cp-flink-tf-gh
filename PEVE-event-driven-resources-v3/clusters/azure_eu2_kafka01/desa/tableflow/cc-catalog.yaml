@@ -1,5 +1,6 @@
 # Sync externo opcional. Cluster Azure: preferir unity (o []).
 # aws_glue solo con provider-integration cloud: aws (no este PI azure).
+# biglake (Lakehouse de Google): solo en un cluster GCP. Ver docs/tableflow/contrato.md
 # gravitino: no vía confluent_catalog_integration — ver docs/tableflow/
 catalog_integrations: []
 # - display-name: unity-peve-des
