@@ -60,5 +60,6 @@ GHA corre `stacks/flink-*/scripts/validate-yaml.sh` del IAC **antes** de Terrafo
 - Connections AI: [docs/connections/](docs/connections/)
 - Flink con IA (cobro y uso): [docs/flink-ia.md](docs/flink-ia.md)
 - Streaming Agents (ejemplo, fuera del path de deploy): [docs/streaming-agents/](docs/streaming-agents/)
+- Joins y tipo de resultado (error "does not support consuming update and delete changes"): [docs/JOINS-Y-RESULTADO.md](docs/JOINS-Y-RESULTADO.md)
 - Evolución de schema: [docs/SCHEMA-EVOLUTION.md](docs/SCHEMA-EVOLUTION.md)
 - `FAILED` / Resume / DLQ: [docs/ERROR-HANDLING.md](docs/ERROR-HANDLING.md)
