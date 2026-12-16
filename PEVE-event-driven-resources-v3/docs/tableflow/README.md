@@ -9,7 +9,7 @@ Materializa topics Kafka como Iceberg/Delta en **storage del banco** y publica m
 | [checklist.md](checklist.md) | Orden de deploy |
 | [contrato.md](contrato.md) | Layout cluster vs CODAPP, YAML |
 | [vault-y-rbac.md](vault-y-rbac.md) | SA, API key, roles |
-| [catalogos.md](catalogos.md) | Glue, Unity, Snowflake OC, Gravitino |
+| [catalogos.md](catalogos.md) | Glue, Unity, Snowflake OC, Gravitino. Incluye el ejemplo de `azc-peve-transaction` en Unity Catalog |
 | [costos.md](costos.md) | Qué cobra Confluent y qué queda fuera; uso de la calculadora |
 | [limitaciones.md](limitaciones.md) | Región, DR, esquema, baja del lake |
 | [mejoras-pendientes.md](mejoras-pendientes.md) | Peer review: SA desde YAML RBAC; secrets de catálogo |
