@@ -1,0 +1,40 @@
+<mxfile host="drawio">
+  <diagram id="tableflow-prereq" name="Prerrequisitos">
+    <mxGraphModel dx="1500" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t" value="Antes de habilitar Tableflow" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="600" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="s" value="Los tres primeros tienen que estar listos. El enable es el último paso." style="text;html=1;fontSize=13;align=left;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="700" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="a" value="&lt;b&gt;1. Topics listos&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;Equipo de la aplicación&lt;/font&gt;&lt;br&gt;&lt;br&gt;• El topic ya está desplegado (eda-core)&lt;br&gt;• Key y value con schema en Schema Registry&lt;br&gt;• Compatibilidad BACKWARD_TRANSITIVE&lt;br&gt;• Política LOGICAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;align=left;spacingLeft=12;spacingTop=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="280" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="b" value="&lt;b&gt;2. Destino listo&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;Equipo de la aplicación&lt;/font&gt;&lt;br&gt;&lt;br&gt;• Storage en la misma región que el cluster&lt;br&gt;• Azure: ADLS Gen2, namespace jerárquico,&lt;br&gt;&amp;nbsp;&amp;nbsp;container vacío&lt;br&gt;• AWS o GCP: bucket vacío&lt;br&gt;• No se puede cambiar de ubicación después" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;align=left;spacingLeft=12;spacingTop=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="400" y="110" width="300" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="c" value="&lt;b&gt;3. Private Link listo&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;PEVE + aprobación en el storage&lt;/font&gt;&lt;br&gt;&lt;br&gt;• Egress Private Link Gateway:&lt;br&gt;&amp;nbsp;&amp;nbsp;uno por entorno y región&lt;br&gt;• Azure: access points &lt;b&gt;blob&lt;/b&gt; y &lt;b&gt;dfs&lt;/b&gt;&lt;br&gt;• Los dos aprobados en el storage account&lt;br&gt;• DNS del gateway en Ready" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;align=left;spacingLeft=12;spacingTop=8;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="780" y="110" width="300" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="d" value="&lt;b&gt;4. Enable&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;Equipo + PEVE&lt;/font&gt;&lt;br&gt;&lt;br&gt;• cc-tableflow.yaml del CODAPP&lt;br&gt;• Provider integration y catálogo&lt;br&gt;&amp;nbsp;&amp;nbsp;ya desplegados en el cluster&lt;br&gt;• Workflow de topics, plan-apply" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;align=left;spacingLeft=12;spacingTop=8;verticalAlign=top;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="110" width="280" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="1" source="a" target="b">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="1" source="b" target="c">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;" edge="1" parent="1" source="c" target="d">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="n" value="Si el storage solo acepta Private Endpoint, Tableflow no escribe hasta que el gateway y los dos access points están aprobados. El YAML del topic no configura la red." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1040" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

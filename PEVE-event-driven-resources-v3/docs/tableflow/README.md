@@ -6,9 +6,10 @@ Materializa topics Kafka como Iceberg/Delta en **storage del banco** y publica m
 
 | Doc | Contenido |
 |---|---|
+| [prerrequisitos.md](prerrequisitos.md) | Qué tiene que estar listo: topics, destino y Private Link. Diagramas en draw.io |
 | [checklist.md](checklist.md) | Orden de deploy |
 | [contrato.md](contrato.md) | Layout cluster vs CODAPP, YAML |
-| [vault-y-rbac.md](vault-y-rbac.md) | SA, API key, roles |
+| [rbac-y-vault.md](rbac-y-vault.md) | SA, API key, roles |
 | [catalogos.md](catalogos.md) | Glue, Unity, Lakehouse de Google, Snowflake OC, Gravitino. Incluye el ejemplo de `azc-peve-transaction` en Unity Catalog |
 | [costos.md](costos.md) | Qué cobra Confluent y qué queda fuera; uso de la calculadora |
 | [limitaciones.md](limitaciones.md) | Región, DR, esquema, baja del lake |

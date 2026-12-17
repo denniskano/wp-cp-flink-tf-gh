@@ -20,19 +20,47 @@ Ejemplo app: `PEVE/desa/tableflow/cc-tableflow.yaml`.
 
 ## Topics (CODAPP)
 
+`mode` es siempre `byos`. `table-formats` es `[ICEBERG]`, `[DELTA]` o los dos. El `provider-integration` tiene que existir en el YAML del cluster con el mismo `cloud`. Son alternativas según la nube, no se mezclan en un cluster.
+
+Azure (ADLS Gen2): `storage-account` y `container`.
+
 ```yaml
 tableflow_topics:
   - topic-name: azc-peve-transaction
-    table-formats: [ICEBERG]   # y/o DELTA
+    table-formats: [ICEBERG, DELTA]
     storage:
-      mode: byos                # único permitido
-      cloud: azure              # azure | aws | gcp
-      storage-account: …
-      container: …
+      mode: byos
+      cloud: azure
+      storage-account: stpeu2pevedatalaked01
+      container: tableflow-peve
       provider-integration: peve-tableflow-byos-des
 ```
 
-AWS y GCP: `bucket` en lugar de storage-account/container. En GCP el topic tiene que ir en Iceberg si el catálogo es `biglake`.
+AWS (S3): `bucket`.
+
+```yaml
+tableflow_topics:
+  - topic-name: azc-peve-transaction
+    table-formats: [ICEBERG]
+    storage:
+      mode: byos
+      cloud: aws
+      bucket: tableflow-peve-des
+      provider-integration: peve-tableflow-byos-aws-des
+```
+
+GCP (Cloud Storage): `bucket`. Si el catálogo del cluster es `biglake`, el formato tiene que ser `ICEBERG`.
+
+```yaml
+tableflow_topics:
+  - topic-name: azc-peve-transaction
+    table-formats: [ICEBERG]
+    storage:
+      mode: byos
+      cloud: gcp
+      bucket: tableflow-peve-des
+      provider-integration: peve-tableflow-byos-gcp-des
+```
 
 Lista vacía → baja total vía apply (`tableflow_topics: []`). Deshabilitar borra los archivos de la tabla en el storage externo de forma asíncrona. Ver [limitaciones.md](limitaciones.md).
 
@@ -48,22 +76,56 @@ provider_integrations:
 
 ## Cluster — catalogs
 
+Máx. **1 por `type`** en el cluster. No hay `catalogs:` por topic.  
+`display-name` (provider/catalog): charset `[A-Za-z0-9._-]`.  
+Un cluster es de una sola nube: los bloques de abajo son alternativas, no se copian juntos. `client_id` y `client_secret` de Unity y Snowflake van en Vault (`…/tableflow/catalogs/{display-name}`), no en el YAML.
+
+Sin sync externo (solo el Iceberg REST Catalog incluido):
+
 ```yaml
-catalog_integrations: []       # OK (solo Iceberg REST incluido)
-# Azure típico:
-# - display-name: unity-peve-des
-#   type: unity
-#   workspace-endpoint: "https://…"
-#   catalog-name: main
-# aws_glue: solo si el PI referenciado tiene cloud: aws
-# Google (cluster en GCP, topics en GCS, formato ICEBERG):
-# - display-name: lakehouse-peve-des
-#   type: biglake
-#   provider-integration: peve-tableflow-byos-gcp-des
-#   gcp-project-id: mi-proyecto-gcp
-#   catalog-name: tableflow_peve
-#   custom-namespace: peve          # opcional; default = id del cluster
+catalog_integrations: []
 ```
 
-Máx. **1 por `type`** en el cluster. No hay `catalogs:` por topic.  
-`display-name` (provider/catalog): charset `[A-Za-z0-9._-]`.
+Unity (Azure, tablas Delta). El catálogo `main` ya existe en Databricks:
+
+```yaml
+catalog_integrations:
+  - display-name: unity-peve-des
+    type: unity
+    workspace-endpoint: "https://adb-xxxx.azuredatabricks.net"
+    catalog-name: main
+```
+
+AWS Glue (Iceberg). El `provider-integration` tiene que existir en el YAML de providers con `cloud: aws`:
+
+```yaml
+catalog_integrations:
+  - display-name: glue-peve-des
+    type: aws_glue
+    provider-integration: peve-tableflow-byos-aws-des
+```
+
+Lakehouse de Google (Iceberg; antes BigLake). Cluster en GCP, topics con `storage.cloud: gcp`, y el provider integration con `cloud: gcp`. `custom-namespace` es opcional; si se omite, el namespace es el id del cluster:
+
+```yaml
+catalog_integrations:
+  - display-name: lakehouse-peve-des
+    type: biglake
+    provider-integration: peve-tableflow-byos-gcp-des
+    gcp-project-id: mi-proyecto-gcp
+    catalog-name: tableflow_peve
+    custom-namespace: peve
+```
+
+Snowflake Open Catalog (Iceberg). Para cuentas nuevas, preferir Horizon: federa el Iceberg REST Catalog y no lleva entrada en este YAML.
+
+```yaml
+catalog_integrations:
+  - display-name: snowflake-oc-peve-des
+    type: snowflake_open_catalog
+    endpoint: "https://xxxx.snowflakecomputing.com"
+    warehouse: my_catalog
+    allowed-scope: "session:role:R1"
+```
+
+Gravitino no es un `type` de este archivo. Se federa el Iceberg REST Catalog o el lake fuera de este sync.

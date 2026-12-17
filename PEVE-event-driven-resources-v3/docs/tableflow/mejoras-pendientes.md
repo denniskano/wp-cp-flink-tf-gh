@@ -10,6 +10,6 @@
 | 8 | Charset `display-name` | Hecho |
 | Low | Header / action / Validate User | Hecho |
 
-Pendiente ops: confirmar ownership de `AK_*_CRMAN_COMPPOOL_01` vs SA Tableflow (ver vault-y-rbac.md).  
+Pendiente ops: confirmar ownership de `AK_*_CRMAN_COMPPOOL_01` vs SA Tableflow (ver rbac-y-vault.md).  
 `roles:` ya es contrato enforceable en validate (lista exacta de 3).  
 Provider floor `>= 2.87.0` (biglake y GCS; unity sigue desde 2.64). Assigner CRN interpola `${data.…id}`; validate endurece charset HCL.
